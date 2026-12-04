@@ -9,7 +9,14 @@ import { Router } from '@angular/router';
 })
 export class AppComponent {
   constructor(public router: Router) {
-    document.body.classList.add('light');
-    document.body.classList.remove('dark');
+    const savedTheme = localStorage.getItem('app_theme');
+
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark');
+      document.body.classList.remove('light');
+    } else {
+      document.body.classList.add('light');
+      document.body.classList.remove('dark');
+    }
   }
 }

@@ -44,9 +44,11 @@ export class PengaturanPage implements OnInit {
       if (isChecked) {
         bodyElement.classList.remove('light');
         bodyElement.classList.add('dark');
+        localStorage.setItem('app_theme', 'dark');
       } else {
         bodyElement.classList.remove('dark');
         bodyElement.classList.add('light');
+        localStorage.setItem('app_theme', 'light');
       }
     }, 150);
   }
