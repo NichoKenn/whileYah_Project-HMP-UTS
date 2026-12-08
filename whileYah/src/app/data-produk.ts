@@ -1,10 +1,20 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class DataProduk {
+    constructor(private http:HttpClient) {
 
+    }
+    //msh testing, jangan lupa cek di filezilla nicho nanti buat nama api nya
+    getSemuaProduk(idToko:string):Observable<any> {
+        return this.http.get(
+            'https://ubaya.fun/hybrid/160424042/get_produk.php?id_toko='+idToko
+        );
+    }
     produk = [
         {
             id: "P1",
@@ -143,9 +153,9 @@ export class DataProduk {
         },
     ];
 
-    getSemuaProduk() {
-        return this.produk;
-    }
+    // getSemuaProduk() {
+    //     return this.produk;
+    // }
 
     tambahProduk(p_id: string, p_nama: string, p_url: string, p_stok: number, p_harga_beli: number, p_harga_jual: number, p_kategori: string) {
         let isExist = false;
