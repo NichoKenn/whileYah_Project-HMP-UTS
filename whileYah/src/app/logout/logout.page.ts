@@ -18,7 +18,7 @@ export class LogoutPage implements OnInit {
   ngOnInit() {}
 
   logout() {
-    this.login.isLogin = false;
+    this.login.logout();
     this.router.navigate(['/login']);
   }
 

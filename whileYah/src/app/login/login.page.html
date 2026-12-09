@@ -44,15 +44,18 @@
           >
           </ion-input>
         </ion-item>
-        <ion-text *ngIf="sudahCoba && !hasilCek">
+        <ion-text *ngIf="isLoading" color="medium">
+          <p style="text-align: center">Loading... Memeriksa akun...</p>
+        </ion-text>
+        <ion-text *ngIf="!isLoading && sudahCoba && !hasilCek">
           <p style="text-align: center; color: red">
-            Username atau password salah!
+            {{errorMessage}}
           </p>
         </ion-text>
         <ion-item lines="none">
-          <ion-button (click)="cekLogin()" style="width: 100%; margin-top: 16px"
-            >Login</ion-button
-          >
+          <ion-button (click)="cekLogin()" [disabled]="isLoading" style="width: 100%; margin-top: 16px">
+            {{ isLoading ? 'Memproses...' : 'Login' }}
+          </ion-button>
         </ion-item>
       </ion-card-content>
     </ion-card>
