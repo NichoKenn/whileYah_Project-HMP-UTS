@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DataProduk } from '../data-produk';
 import { Router } from '@angular/router';
 import { Login } from '../login';
@@ -27,11 +27,14 @@ export class ProdukbaruPage implements OnInit {
 
   isSubmitted: boolean = false;
   isLogin = false;
+  isLoading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private dataProduk: DataProduk,
     private router: Router,
     private login: Login,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -51,47 +54,52 @@ export class ProdukbaruPage implements OnInit {
     );
   }
 
-  generateIdOtomatis(): string {
-    const semuaProduk = this.dataProduk.produk;
-
-    if (semuaProduk && semuaProduk.length > 0) {
-      const idTerakhir = semuaProduk[semuaProduk.length - 1].id;
-      const angkaTerakhir = parseInt(idTerakhir.substring(1));
-      const angkaBaru = angkaTerakhir + 1;
-
-      return 'P' + angkaBaru;
-    } else {
-      return 'P1';
-    }
-  }
-
   submitProduk() {
     this.isSubmitted = true;
+    this.errorMessage = '';
 
     if (this.cekValidasi()) {
-      const idBaru = this.generateIdOtomatis();
+      this.isLoading = true;
+      const idToko = Number(localStorage.getItem('app_id_toko') ?? '1');
 
-      const berhasil = this.dataProduk.tambahProduk(
-        idBaru,
-        this.nama,
-        this.url,
-        this.stok,
-        this.harga_beli,
-        this.harga_jual,
-        this.kategori,
-      );
-
-      if (berhasil) {
-        this.nama = '';
-        this.url = '';
-        this.stok = 0;
-        this.harga_beli = 0;
-        this.harga_jual = 0;
-        this.kategori = '';
-        this.isSubmitted = false;
-
-        this.router.navigate(['/produk']);
-      }
+      this.dataProduk
+        .addProduk(
+          this.nama,
+          this.url,
+          Number(this.stok),
+          Number(this.harga_beli),
+          Number(this.harga_jual),
+          this.kategori,
+          idToko,
+        )
+        .subscribe(
+          (response: any) => {
+            this.isLoading = false;
+            if (response.result === 'success') {
+              alert('Produk berhasil disimpan!');
+              this.nama = '';
+              this.url = '';
+              this.stok = 0;
+              this.harga_beli = 0;
+              this.harga_jual = 0;
+              this.kategori = '';
+              this.isSubmitted = false;
+              this.cdr.detectChanges();
+              this.router.navigate(['/produk']);
+            } else {
+              this.errorMessage = response.message || 'Gagal menyimpan data produk.';
+              alert(this.errorMessage);
+              this.cdr.detectChanges();
+            }
+          },
+          (error) => {
+            console.error('Error tambah produk:', error);
+            this.isLoading = false;
+            this.errorMessage = 'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
+            alert(this.errorMessage);
+            this.cdr.detectChanges();
+          },
+        );
     } else {
       console.log('Form belum valid!');
     }

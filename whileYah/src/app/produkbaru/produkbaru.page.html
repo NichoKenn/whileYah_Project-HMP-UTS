@@ -63,8 +63,18 @@
         <p style="padding-left: 16px; font-size: 12px; margin-top: 5px; color: var(--ion-color-danger);">Kategori wajib dipilih.</p>
       </ion-text>
 
+      <ion-item *ngIf="isLoading" lines="none">
+        <ion-text color="medium">Loading... Menyimpan data produk...</ion-text>
+      </ion-item>
+
+      <ion-item *ngIf="!isLoading && errorMessage" lines="none">
+        <ion-text color="danger">{{errorMessage}}</ion-text>
+      </ion-item>
+
       <ion-item lines="none">
-        <ion-button (click)="submitProduk()" expand="block" style="width: 100%; margin-top: 16px;"> Simpan Produk </ion-button>
+        <ion-button (click)="submitProduk()" [disabled]="isLoading" expand="block" style="width: 100%; margin-top: 16px;">
+          {{ isLoading ? 'Menyimpan...' : 'Simpan Produk' }}
+        </ion-button>
       </ion-item>
     </ion-list>
   </div>
