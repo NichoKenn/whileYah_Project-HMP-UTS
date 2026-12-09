@@ -9,6 +9,21 @@
 
 <ion-content [fullscreen]="true">
   <div class="ion-padding">
+    <ion-list *ngIf="isLoading">
+      <ion-item>
+        <ion-text color="medium">Loading... Memproses data produk...</ion-text>
+      </ion-item>
+    </ion-list>
+
+    <ion-card *ngIf="!isLoading && errorMessage" color="danger">
+      <ion-card-content>
+        <ion-text color="light">{{errorMessage}}</ion-text><br>
+        <ion-button fill="outline" color="light" size="small" (click)="loadProduk()" style="margin-top: 8px">
+          Muat Ulang
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
     <ion-list>
       <ion-item>
         <ion-input label="Nama Produk" labelPlacement="floating" placeholder="Nama wajib diisi"
@@ -18,6 +33,15 @@
       <ion-text color="danger" *ngIf="isSubmitted && nama === ''">
         <p style="padding-left: 16px; font-size: 12px; margin-top: 5px;">Nama produk wajib diisi.</p>
       </ion-text>
+
+      <ion-item>
+        <ion-input type="url" label="URL Gambar" labelPlacement="floating" placeholder="https://contoh.com/gambar.jpg"
+          [(ngModel)]="url_gambar" name="url_gambar">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="url_gambar" lines="none">
+        <ion-img [src]="url_gambar" style="max-width: 150px; max-height: 150px; object-fit: cover; margin: 10px auto;"></ion-img>
+      </ion-item>
 
       <ion-item>
         <ion-select label="Kategori" labelPlacement="floating" placeholder="Pilih kategori"
@@ -57,15 +81,9 @@
       </ion-text>
 
       <ion-item lines="none">
-        <ion-button id="btnUpdate" (click)="simpanEdit()" expand="block" style="width: 100%; margin-top: 16px;">
-          Update Produk
+        <ion-button (click)="simpanEdit()" [disabled]="isLoading" expand="block" style="width: 100%; margin-top: 16px;">
+          {{ isLoading ? 'Menyimpan...' : 'Update Produk' }}
         </ion-button>
-        <ion-alert
-          trigger="btnUpdate"
-          header="Info Edit"
-          message="Edit data produk sukses, data telah diubah!"
-          [buttons]="alertButtons"
-        ></ion-alert>
       </ion-item>
     </ion-list>
   </div>
