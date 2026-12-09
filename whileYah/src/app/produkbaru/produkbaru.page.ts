@@ -52,7 +52,7 @@ export class ProdukbaruPage implements OnInit {
   }
 
   generateIdOtomatis(): string {
-    const semuaProduk = this.dataProduk.getSemuaProduk();
+    const semuaProduk = this.dataProduk.produk;
 
     if (semuaProduk && semuaProduk.length > 0) {
       const idTerakhir = semuaProduk[semuaProduk.length - 1].id;
