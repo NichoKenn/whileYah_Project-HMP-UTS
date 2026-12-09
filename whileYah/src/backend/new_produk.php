@@ -18,19 +18,21 @@ $stmt = $conn->prepare(
 
 $stmt->bind_param("ssiis", $nama, $url_gambar, $harga_beli, $harga_jual, $kategori);
 if ($stmt->execute()) {
-   $produk_id_produk = $conn->insert_id;
+   $id_produk = $conn->insert_id;
    $stmt2 = $conn->prepare(
-      "INSERT INTO detail_produk (toko_id_toko, produk_id_produk, stok) VALUES (?, ?, ?)"
+      "INSERT INTO detail_produk (id_toko, id_produk, stok) VALUES (?, ?, ?)"
    );
-   $stmt2->bind_param("iii", $toko_id_toko, $produk_id_produk, $stok);
-   if ($stmt2->execute()){
+   $stmt2->bind_param("iii", $id_toko, $id_produk, $stok);
+   if ($stmt2->execute()) {
       $arr = ["result" => "success"];
-   }else{
+   } else {
       $arr = ["result" => "error", "message" => "Gagal simpan data"];
    }
+   $stmt2->close();
 } else {
    $arr = ["result" => "error", "message" => "Gagal simpan data"];
 }
 echo json_encode($arr);
 $stmt->close();
 $conn->close();
+?>

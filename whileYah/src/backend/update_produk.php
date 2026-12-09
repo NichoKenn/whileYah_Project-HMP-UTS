@@ -19,17 +19,19 @@ $stmt = $conn->prepare(
 $stmt->bind_param("ssiisi", $nama, $url_gambar, $harga_beli, $harga_jual, $kategori, $id_produk);
 if ($stmt->execute()) {
   $stmt2 = $conn->prepare(
-    "UPDATE detail_produk SET stok=? WHERE toko_id_toko=? AND produk_id_produk=? "
+    "UPDATE detail_produk SET stok=? WHERE id_toko=? AND id_produk=?"
   );
-  $stmt2->bind_param("iii", $stok, $toko_id_toko, $produk_id_produk);
+  $stmt2->bind_param("iii", $stok, $id_toko, $id_produk);
   if ($stmt2->execute()) {
     $arr = ["result" => "success"];
   } else {
     $arr = ["result" => "error", "message" => "Gagal update data"];
   }
+  $stmt2->close();
 } else {
   $arr = ["result" => "error", "message" => "Gagal update data"];
 }
 echo json_encode($arr);
 $stmt->close();
 $conn->close();
+?>

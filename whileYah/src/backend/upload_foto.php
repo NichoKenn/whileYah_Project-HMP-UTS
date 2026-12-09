@@ -1,5 +1,6 @@
 <?php
- header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Headers: *");
 // get base64 string
 $base64Image = $_POST['base64'];
 // Remove the data URI prefix (e.g., 'data:image/png;base64,')
