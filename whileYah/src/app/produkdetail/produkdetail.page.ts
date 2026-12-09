@@ -1,8 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DataProduk } from '../data-produk';
 import { Login } from '../login';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-produkdetail',
@@ -11,14 +10,18 @@ import { Router } from '@angular/router';
   standalone: false,
 })
 export class ProdukdetailPage implements OnInit {
-  index = 0;
+  id = 0;
   isLogin = false;
-  produk: any[] = [];
+  produk: any = {};
+  isLoading: boolean = false;
+  errorMessage: string = '';
+
   constructor(
     private route: ActivatedRoute,
     private dataProduk: DataProduk,
     private login: Login,
     private router: Router,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -26,13 +29,72 @@ export class ProdukdetailPage implements OnInit {
     if (!this.isLogin) {
       this.router.navigate(['/login']);
     }
-    this.produk = this.dataProduk.produk;
     this.route.params.subscribe((params) => {
-      this.index = parseInt(params['id'], 10);
+      this.id = Number(params['id']);
+      if (this.id > 0) {
+        this.loadDetail();
+      }
     });
   }
 
   ionViewWillEnter() {
-    this.produk = this.dataProduk.produk;
+    if (this.id > 0) {
+      this.loadDetail();
+    }
+  }
+
+  loadDetail() {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.dataProduk.produkDetail(this.id).subscribe(
+      (data) => {
+        if (data && data.id_produk) {
+          this.produk = data;
+        } else {
+          this.produk = {};
+          this.errorMessage = 'Data produk tidak ditemukan.';
+        }
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+      (error) => {
+        console.error('Error mengambil detail produk:', error);
+        this.isLoading = false;
+        this.errorMessage = 'Gagal mengambil detail produk dari server. Pastikan koneksi internet aktif.';
+        this.cdr.detectChanges();
+      },
+    );
+  }
+
+  deleteProduk(id: any) {
+    if (!confirm('Yakin ingin menghapus produk ' + this.produk.nama + '?')) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.dataProduk.deleteProduk(Number(id)).subscribe(
+      (response: any) => {
+        this.isLoading = false;
+        if (response.result === 'success') {
+          alert('Produk berhasil dihapus!');
+          this.cdr.detectChanges();
+          this.router.navigate(['/produk']);
+        } else {
+          this.errorMessage = response.message || 'Gagal menghapus produk.';
+          alert(this.errorMessage);
+          this.cdr.detectChanges();
+        }
+      },
+      (error) => {
+        console.error('Error hapus produk:', error);
+        this.isLoading = false;
+        this.errorMessage = 'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
+        alert(this.errorMessage);
+        this.cdr.detectChanges();
+      },
+    );
   }
 }
