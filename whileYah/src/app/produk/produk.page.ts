@@ -17,9 +17,11 @@ export class ProdukPage implements OnInit {
   searchTerm: string = '';
   isLogin = false;
   // Project UAS
-  daftarProduk: ProdukCache[]=[];
-  isOffline=false;
-  isLoading=false;
+  daftarProduk: ProdukCache[] = [];
+  isOffline = false;
+  isLoading = false;
+  errorMessage = '';
+
   constructor(
     private dataProduk: DataProduk,
     private dataKeranjang: DataKeranjang,
@@ -38,7 +40,6 @@ export class ProdukPage implements OnInit {
       this.router.navigate(['/login']);
     }
     this.inisialisasiProduk();
-    
   }
 
   ionViewWillEnter() {
@@ -46,19 +47,37 @@ export class ProdukPage implements OnInit {
   }
 
   inisialisasiProduk() {
-    this.produk = [];
-    for (let i in this.dataProduk.produk) {
-      let itemAsli = this.dataProduk.produk[i];
-      this.produk.push({
-        id: itemAsli.id,
-        nama: itemAsli.nama,
-        harga_jual: itemAsli.harga_jual,
-        stok: itemAsli.stok,
-        url: itemAsli.url,
-        kategori: itemAsli.kategori,
-        jumlah: 1,
-      });
-    }
+    this.isLoading = true;
+    this.errorMessage = '';
+    const idToko = localStorage.getItem('app_id_toko') ?? '1';
+
+    this.dataProduk.getSemuaProduk(idToko).subscribe(
+      (data) => {
+        this.produk = [];
+        for (let i in data) {
+          let itemAsli = data[i];
+          this.produk.push({
+            id_produk: Number(itemAsli.id_produk),
+            id: String(itemAsli.id_produk),
+            nama: itemAsli.nama,
+            harga_beli: Number(itemAsli.harga_beli),
+            harga_jual: Number(itemAsli.harga_jual),
+            stok: Number(itemAsli.stok ?? 0),
+            url_gambar: itemAsli.url_gambar,
+            kategori: itemAsli.kategori,
+            jumlah: 1,
+          });
+        }
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+      (error) => {
+        console.error('Error mengambil data produk:', error);
+        this.isLoading = false;
+        this.errorMessage = 'Gagal mengambil data produk dari server. Pastikan koneksi internet aktif.';
+        this.cdr.detectChanges();
+      }
+    );
   }
 
   chunkArray(arr: any[], chunkSize: number): any[][] {

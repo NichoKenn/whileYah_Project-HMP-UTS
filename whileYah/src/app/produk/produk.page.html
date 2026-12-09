@@ -23,7 +23,28 @@
   </ion-header>
   <ion-searchbar [(ngModel)]="searchTerm" placeholder="Ketik nama barang disini..."></ion-searchbar>
 
-  <ion-grid>
+  <ion-list *ngIf="isLoading">
+    <ion-item>
+      <ion-text color="medium">Loading... Memuat data produk...</ion-text>
+    </ion-item>
+  </ion-list>
+
+  <ion-card *ngIf="!isLoading && errorMessage" color="danger">
+    <ion-card-content>
+      <ion-text color="light">{{errorMessage}}</ion-text><br>
+      <ion-button fill="outline" color="light" size="small" (click)="inisialisasiProduk()" style="margin-top: 8px">
+        Coba Lagi
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list *ngIf="!isLoading && !errorMessage && filterProduk().length === 0">
+    <ion-item>
+      <ion-text color="medium">Belum ada data produk.</ion-text>
+    </ion-item>
+  </ion-list>
+
+  <ion-grid *ngIf="!isLoading && !errorMessage && filterProduk().length > 0">
     <ion-row *ngFor="let produk2 of chunkArray(filterProduk(), 2)">
       <ion-col *ngFor="let data of produk2">
         <ion-card style="
@@ -33,8 +54,8 @@
             flex-direction: column;
             justify-content: space-between;
           ">
-          <div routerLink="/produkdetail/{{getOriginalIndex(data)}}" style="cursor: pointer">
-            <ion-img [src]="data.url ? data.url : 'https://ubaya.cloud/no_image.jpg'" style="
+          <div routerLink="/produkdetail/{{data.id_produk}}" style="cursor: pointer">
+            <ion-img [src]="data.url_gambar ? data.url_gambar : 'https://ubaya.fun/no_image.jpg'" style="
                 height: 120px;
                 object-fit: contain;
                 background: white;
