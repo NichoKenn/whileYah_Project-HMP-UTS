@@ -104,19 +104,19 @@ CREATE TABLE IF NOT EXISTS `detail_transaksi` (
 -- 7. TABEL DETAIL_PRODUK
 
 CREATE TABLE IF NOT EXISTS `detail_produk` (
-    `toko_id_toko` INT NOT NULL,
-    `produk_id_produk` INT NOT NULL,
+    `id_toko` INT NOT NULL,
+    `id_produk` INT NOT NULL,
     `stok` INT NOT NULL,
-    PRIMARY KEY (`toko_id_toko`, `produk_id_produk`),
-    INDEX `fk_toko_has_produk_produk1_idx` (`produk_id_produk` ASC),
-    INDEX `fk_toko_has_produk_toko1_idx` (`toko_id_toko` ASC),
+    PRIMARY KEY (`id_toko`, `id_produk`),
+    INDEX `fk_toko_has_produk_produk1_idx` (`id_produk` ASC),
+    INDEX `fk_toko_has_produk_toko1_idx` (`id_toko` ASC),
     CONSTRAINT `fk_toko_has_produk_toko1`
-        FOREIGN KEY (`toko_id_toko`)
+        FOREIGN KEY (`id_toko`)
         REFERENCES `toko` (`id_toko`)
         ON DELETE NO ACTION
         ON UPDATE NO ACTION,
     CONSTRAINT `fk_toko_has_produk_produk1`
-        FOREIGN KEY (`produk_id_produk`)
+        FOREIGN KEY (`id_produk`)
         REFERENCES `produk` (`id_produk`)
         ON DELETE NO ACTION
         ON UPDATE NO ACTION
