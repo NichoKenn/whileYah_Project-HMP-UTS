@@ -30,32 +30,84 @@
     </ion-card-content>
   </ion-card>
 
+  <ion-list *ngIf="isLoading">
+    <ion-item>
+      <ion-text color="medium">Loading... Memproses data profil...</ion-text>
+    </ion-item>
+  </ion-list>
+
+  <ion-card *ngIf="!isLoading && errorMessage" color="danger">
+    <ion-card-content>
+      <ion-text color="light">{{errorMessage}}</ion-text><br>
+      <ion-button fill="outline" color="light" size="small" (click)="loadProfil()" style="margin-top: 8px">
+        Muat Ulang
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <ion-card id="infoProfil">
     <ion-card-header>
       <ion-label style="font-size: 18px">Info Profil Toko</ion-label>
     </ion-card-header>
     <ion-card-content>
       <ion-item>
-        <ion-label>Nama Toko:</ion-label>
-        <ion-label>Makmur Jaya</ion-label>
+        <ion-input
+          label="Nama Toko:"
+          labelPlacement="stacked"
+          [(ngModel)]="tokoNama"
+          type="text"
+        ></ion-input>
       </ion-item>
       <ion-item>
-        <ion-label position="stacked" style="font-size: 22px">Alamat:</ion-label>
         <ion-textarea
+          label="Alamat:"
+          labelPlacement="stacked"
           [autoGrow]="true"
-          value="Jl. Tenggilis Mejoyo No.4, Kali Raungkut, Kec.Rungkut, Surabaya, Jawa Timur 60923"
+          [(ngModel)]="tokoAlamat"
         ></ion-textarea>
       </ion-item>
       <ion-item>
-        <ion-label position="stacked" style="font-size: 22px">Bio:</ion-label>
         <ion-textarea
+          label="Bio:"
+          labelPlacement="stacked"
           [autoGrow]="true"
-          value="Toko yang menyediakan berbagai kebutuhan pokok sehari-hari dengan harga terjangkau dan pilihan produk yang lengkap. Kami menyediakan beragam kebutuhan sembako, camilan, obat, minuman, dan kebersihan. Dengan mengutamakan kualitas, harga bersahabat, dan pelayanan yang ramah, kami berkomitmen untuk menjadi pilihan terpercaya bagi masyarakat dalam memenuhi kebutuhan sehari-hari."
+          [(ngModel)]="tokoBio"
         ></ion-textarea>
       </ion-item>
       <ion-item>
-        <ion-label>Instagram:</ion-label>
-        <ion-label>@tokomakmurjaya</ion-label>
+        <ion-input
+          label="Jam Buka (HH:MM:SS):"
+          labelPlacement="stacked"
+          [(ngModel)]="tokoJamBuka"
+          placeholder="07:00:00"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          label="Jam Tutup (HH:MM:SS):"
+          labelPlacement="stacked"
+          [(ngModel)]="tokoJamTutup"
+          placeholder="21:00:00"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          label="Instagram:"
+          labelPlacement="stacked"
+          [(ngModel)]="tokoInstagram"
+          type="text"
+        ></ion-input>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-button
+          expand="block"
+          color="secondary"
+          [disabled]="isLoading"
+          (click)="simpanToko()"
+          style="width: 100%; margin-top: 12px"
+        >
+          Simpan Info Toko
+        </ion-button>
       </ion-item>
     </ion-card-content>
   </ion-card>
@@ -66,20 +118,66 @@
     </ion-card-header>
     <ion-card-content>
       <ion-item>
-        <ion-label>ID Pengguna:</ion-label>
-        <ion-label>USR-12345</ion-label>
+        <ion-input
+          label="ID Pengguna:"
+          labelPlacement="stacked"
+          [value]="'USR-' + idPengguna"
+          [readonly]="true"
+          type="text"
+        ></ion-input>
       </ion-item>
       <ion-item>
-        <ion-label>Nama Lengkap:</ion-label>
-        <ion-label>Marni Sari Wulandari</ion-label>
+        <ion-input
+          label="Username:"
+          labelPlacement="stacked"
+          [value]="username"
+          [readonly]="true"
+          type="text"
+        ></ion-input>
       </ion-item>
       <ion-item>
-        <ion-label>Email:</ion-label>
-        <ion-label>marnimakmur@gmail.com</ion-label>
+        <ion-input
+          label="Nama Lengkap:"
+          labelPlacement="stacked"
+          [(ngModel)]="namaLengkap"
+          type="text"
+        ></ion-input>
       </ion-item>
       <ion-item>
-        <ion-label>Nomor Telepon:</ion-label>
-        <ion-label>081382914275</ion-label>
+        <ion-input
+          label="Email:"
+          labelPlacement="stacked"
+          [(ngModel)]="email"
+          type="email"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          label="Nomor Telepon:"
+          labelPlacement="stacked"
+          [(ngModel)]="nomorTelepon"
+          type="tel"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          label="Password Baru (Opsional):"
+          labelPlacement="stacked"
+          [(ngModel)]="passwordBaru"
+          type="password"
+          placeholder="Kosongkan jika tidak ganti"
+        ></ion-input>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-button
+          expand="block"
+          color="primary"
+          [disabled]="isLoading"
+          (click)="simpanPengguna()"
+          style="width: 100%; margin-top: 12px"
+        >
+          Simpan Info Pribadi
+        </ion-button>
       </ion-item>
     </ion-card-content>
   </ion-card>
