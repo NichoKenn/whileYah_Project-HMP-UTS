@@ -19,16 +19,30 @@ $stmt = $conn->prepare(
 $stmt->bind_param("ssiis", $nama, $url_gambar, $harga_beli, $harga_jual, $kategori);
 if ($stmt->execute()) {
    $id_produk = $conn->insert_id;
-   $stmt2 = $conn->prepare(
-      "INSERT INTO detail_produk (id_toko, id_produk, stok) VALUES (?, ?, ?)"
-   );
-   $stmt2->bind_param("iii", $id_toko, $id_produk, $stok);
-   if ($stmt2->execute()) {
+   $resToko = $conn->query("SELECT id_toko FROM toko");
+   $berhasilStok = true;
+
+   if ($resToko->num_rows > 0) {
+      while ($row = $resToko->fetch_assoc()) {
+         $tokoSekarang = $row['id_toko'];
+         $stokAwal = ($tokoSekarang == $id_toko) ? $stok : 0;
+
+         $stmt2 = $conn->prepare(
+            "INSERT INTO detail_produk (id_toko, id_produk, stok) VALUES (?, ?, ?)"
+         );
+         $stmt2->bind_param("iii", $tokoSekarang, $id_produk, $stokAwal);
+         if (!$stmt2->execute()) {
+            $berhasilStok = false;
+         }
+         $stmt2->close();
+      }
+   }
+
+   if ($berhasilStok) {
       $arr = ["result" => "success"];
    } else {
       $arr = ["result" => "error", "message" => "Gagal simpan data"];
    }
-   $stmt2->close();
 } else {
    $arr = ["result" => "error", "message" => "Gagal simpan data"];
 }
