@@ -117,7 +117,7 @@
       <ion-label style="font-size: 18px">Info Pribadi</ion-label>
     </ion-card-header>
     <ion-card-content>
-      <ion-item>
+      <ion-item color="light">
         <ion-input
           label="ID Pengguna:"
           labelPlacement="stacked"
@@ -125,8 +125,9 @@
           [readonly]="true"
           type="text"
         ></ion-input>
+        <ion-badge color="medium" slot="end">Tidak bisa diedit</ion-badge>
       </ion-item>
-      <ion-item>
+      <ion-item color="light">
         <ion-input
           label="Username:"
           labelPlacement="stacked"
@@ -134,6 +135,7 @@
           [readonly]="true"
           type="text"
         ></ion-input>
+        <ion-badge color="medium" slot="end">Tidak bisa diedit</ion-badge>
       </ion-item>
       <ion-item>
         <ion-input
