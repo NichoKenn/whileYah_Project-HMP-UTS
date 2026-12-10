@@ -1,143 +1,75 @@
 import { Injectable } from '@angular/core';
-import { DataProduk } from './data-produk';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-export interface itemTransaksi {
-  idProduk: string;
+export interface ItemTransaksi {
+  id_produk: number;
+  nama: string;
+  url_gambar: string;
+  kategori: string;
   jumlah: number;
+  harga_beli: number;
+  harga_jual: number;
+  subtotal: number;
+}
+
+export interface PelangganTransaksi {
+  nama: string;
+}
+
+export interface TokoTransaksi {
+  id_toko: number;
+  nama: string;
+  alamat: string;
+}
+
+export interface TransaksiModel {
+  id_transaksi: number;
+  nomor_nota: string;
+  tanggal: string;
+  total_bayar: number;
+  id_toko: number;
+  pelanggan: PelangganTransaksi;
+  toko: TokoTransaksi;
+  items: ItemTransaksi[];
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class DataTransaksi {
-  constructor(private produkService: DataProduk) {}
+  private baseUrl = 'https://ubaya.fun/hybrid/160424032/simobile/';
 
-  daftarTransaksi = [
-    {
-      id: 'TRX-1',
-      tanggal: '2026-10-01',
-      items: [
-        { idProduk: 'P1', jumlah: 2 },
-        { idProduk: 'P3', jumlah: 1 },
-        { idProduk: 'P10', jumlah: 3 },
-      ],
-    },
+  constructor(private http: HttpClient) {}
 
-    {
-      id: 'TRX-2',
-      tanggal: '2026-10-02',
-      items: [
-        { idProduk: 'P14', jumlah: 2 },
-        { idProduk: 'P4', jumlah: 1 },
-      ],
-    },
-
-    {
-      id: 'TRX-3',
-      tanggal: '2026-10-02',
-      items: [
-        { idProduk: 'P2', jumlah: 1 },
-        { idProduk: 'P11', jumlah: 2 },
-        { idProduk: 'P5', jumlah: 1 },
-      ],
-    },
-
-    {
-      id: 'TRX-4',
-      tanggal: '2026-10-03',
-      items: [
-        { idProduk: 'P6', jumlah: 2 },
-        { idProduk: 'P4', jumlah: 2 },
-      ],
-    },
-
-    {
-      id: 'TRX-5',
-      tanggal: '2026-10-03',
-      items: [
-        { idProduk: 'P10', jumlah: 5 },
-        { idProduk: 'P7', jumlah: 1 },
-      ],
-    },
-
-    {
-      id: 'TRX-6',
-      tanggal: '2026-10-04',
-      items: [
-        { idProduk: 'P15', jumlah: 1 },
-        { idProduk: 'P14', jumlah: 2 },
-        { idProduk: 'P13', jumlah: 1 },
-      ],
-    },
-
-    {
-      id: 'TRX-7',
-      tanggal: '2026-10-05',
-      items: [
-        { idProduk: 'P1', jumlah: 3 },
-        { idProduk: 'P3', jumlah: 2 },
-        { idProduk: 'P2', jumlah: 1 },
-      ],
-    },
-
-    {
-      id: 'TRX-8',
-      tanggal: '2026-10-06',
-      items: [
-        { idProduk: 'P8', jumlah: 2 },
-        { idProduk: 'P7', jumlah: 1 },
-        { idProduk: 'P9', jumlah: 2 },
-      ],
-    },
-
-    {
-      id: 'TRX-9',
-      tanggal: '2026-10-07',
-      items: [
-        { idProduk: 'P12', jumlah: 2 },
-        { idProduk: 'P11', jumlah: 3 },
-        { idProduk: 'P10', jumlah: 2 },
-      ],
-    },
-
-    {
-      id: 'TRX-10',
-      tanggal: '2026-10-08',
-      items: [
-        { idProduk: 'P5', jumlah: 1 },
-        { idProduk: 'P6', jumlah: 1 },
-        { idProduk: 'P4', jumlah: 2 },
-        { idProduk: 'P8', jumlah: 1 },
-      ],
-    },
-  ];
-
-  tambahTransaksi(id: string, tanggal: string, items: itemTransaksi[]) {
-    this.daftarTransaksi.push({
-      id: id,
-      tanggal: tanggal,
-      items: items,
-    });
+  getTransaksiList(idToko: number | string = 1): Observable<TransaksiModel[]> {
+    return this.http.get<TransaksiModel[]>(
+      this.baseUrl + 'transaksi.php?id_toko=' + idToko,
+    );
   }
 
-  getDetailItem(idProduk: string, jumlah: number) {
-    for (let produk of this.produkService.produk) {
-      if (produk.id === idProduk) {
-        return {
-          id: produk.id,
-          nama: produk.nama,
-          harga_jual: produk.harga_jual,
-          harga_beli: produk.harga_beli,
-          url: produk.url,
-          kategori: produk.kategori,
-          stok: produk.stok,
-          subtotal: jumlah * produk.harga_jual,
-          jumlahJual: jumlah,
-        };
-      }
-    }
+  tambahTransaksiApi(
+    namaPelanggan: string,
+    totalBayar: number,
+    idToko: number,
+    items: any[],
+  ): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    const body = new URLSearchParams();
+    body.set('tanggal', this.getWaktuSekarang());
+    body.set('total_bayar', totalBayar.toString());
+    body.set('nama_pelanggan', namaPelanggan);
+    body.set('id_toko', idToko.toString());
+    body.set('items', JSON.stringify(items));
+    const urlEncodedData = body.toString();
 
-    return null;
+    return this.http.post(
+      this.baseUrl + 'new_transaksi.php',
+      urlEncodedData,
+      { headers },
+    );
   }
 
   getTanggalHariIni(): string {
@@ -148,70 +80,72 @@ export class DataTransaksi {
     return y + '-' + m + '-' + d;
   }
 
-  jumlahProdukTerjualHariIni(): number {
+  getWaktuSekarang(): string {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    return this.getTanggalHariIni() + ' ' + h + ':' + min + ':' + s;
+  }
+
+  jumlahProdukTerjualHariIni(daftarTransaksi: TransaksiModel[]): number {
     const today = this.getTanggalHariIni();
     let jumlah = 0;
-    for (let trx of this.daftarTransaksi) {
-      if (trx.tanggal === today) {
-        for (let trans of trx.items) {
-          jumlah += trans.jumlah;
+    for (let trx of daftarTransaksi) {
+      if (trx.tanggal && trx.tanggal.substring(0, 10) === today) {
+        for (let item of trx.items) {
+          jumlah += Number(item.jumlah);
         }
       }
     }
     return jumlah;
   }
 
-  hitungTotalTransaksiHariIni(): number {
+  hitungTotalTransaksiHariIni(daftarTransaksi: TransaksiModel[]): number {
     let total = 0;
     const today = this.getTanggalHariIni();
-
-    for (let trans of this.daftarTransaksi) {
-      if (trans.tanggal === today) {
-        for (let prodTrans of trans.items) {
-          for (let prod of this.produkService.produk) {
-            if (prodTrans.idProduk === prod.id) {
-              total += prodTrans.jumlah * prod.harga_jual;
-            }
-          }
-        }
+    for (let trx of daftarTransaksi) {
+      if (trx.tanggal && trx.tanggal.substring(0, 10) === today) {
+        total += Number(trx.total_bayar);
       }
     }
     return total;
   }
 
-  hitungTotalModalHariIni(): number {
+  hitungTotalModalHariIni(daftarTransaksi: TransaksiModel[]): number {
     let modal = 0;
     const today = this.getTanggalHariIni();
-
-    for (let trans of this.daftarTransaksi) {
-      if (trans.tanggal === today) {
-        for (let prodTrans of trans.items) {
-          for (let prod of this.produkService.produk) {
-            if (prodTrans.idProduk === prod.id) {
-              modal += prodTrans.jumlah * prod.harga_beli;
-            }
-          }
+    for (let trx of daftarTransaksi) {
+      if (trx.tanggal && trx.tanggal.substring(0, 10) === today) {
+        for (let item of trx.items) {
+          modal += Number(item.jumlah) * Number(item.harga_beli);
         }
       }
     }
     return modal;
   }
 
-  hitungKeuntunganHariIni(): number {
-    return this.hitungTotalTransaksiHariIni() - this.hitungTotalModalHariIni();
+  hitungKeuntunganHariIni(daftarTransaksi: TransaksiModel[]): number {
+    return (
+      this.hitungTotalTransaksiHariIni(daftarTransaksi) -
+      this.hitungTotalModalHariIni(daftarTransaksi)
+    );
   }
 
-  cariProdukTerlaris(): string {
+  cariProdukTerlaris(daftarTransaksi: TransaksiModel[]): string {
     let penjualanProduk: any = {};
+    let namaProdukMap: any = {};
     const today = this.getTanggalHariIni();
 
-    for (let trans of this.daftarTransaksi) {
-      if (trans.tanggal === today) {
-        for (let prodTrans of trans.items) {
-          if (!penjualanProduk[prodTrans.idProduk]) {
-            penjualanProduk[prodTrans.idProduk] = 0;
+    for (let trx of daftarTransaksi) {
+      if (trx.tanggal && trx.tanggal.substring(0, 10) === today) {
+        for (let item of trx.items) {
+          const id = String(item.id_produk);
+          if (!penjualanProduk[id]) {
+            penjualanProduk[id] = 0;
+            namaProdukMap[id] = item.nama;
           }
-          penjualanProduk[prodTrans.idProduk] += prodTrans.jumlah;
+          penjualanProduk[id] += Number(item.jumlah);
         }
       }
     }
@@ -226,61 +160,10 @@ export class DataTransaksi {
       }
     }
 
-    for (let prod of this.produkService.produk) {
-      if (prod.id === idTerlaris) {
-        return prod.nama;
-      }
+    if (idTerlaris !== '') {
+      return namaProdukMap[idTerlaris];
     }
 
     return '-';
-  }
-
-  displayAllTransaksi() {
-    let hasil: any[] = [];
-    for (let trans of this.daftarTransaksi) {
-      let detailItems: any[] = [];
-      let totalBelanja = 0;
-
-      for (let i of trans.items) {
-        let detail = this.getDetailItem(i.idProduk, i.jumlah);
-        if (detail) {
-          detailItems.push(detail);
-          totalBelanja += detail.subtotal;
-        }
-      }
-
-      hasil.push({
-        id: trans.id,
-        tanggal: trans.tanggal,
-        items: detailItems,
-        totalPendapatan: totalBelanja,
-      });
-    }
-    return hasil;
-  }
-
-  prosesCheckout(isiKeranjang: any[]): string {
-    let idBaru = 'TRX-' + (this.daftarTransaksi.length + 1);
-    let tanggalSekarang = this.getTanggalHariIni();
-    let itemTransaksiArr: itemTransaksi[] = [];
-
-    for (let i = 0; i < isiKeranjang.length; i++) {
-      let item = isiKeranjang[i];
-
-      itemTransaksiArr.push({
-        idProduk: item.id,
-        jumlah: item.jumlah,
-      });
-
-      for (let produk of this.produkService.produk) {
-        if (produk.id === item.id) {
-          produk.stok -= item.jumlah;
-          break;
-        }
-      }
-    }
-
-    this.tambahTransaksi(idBaru, tanggalSekarang, itemTransaksiArr);
-    return idBaru;
   }
 }

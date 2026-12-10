@@ -13,6 +13,15 @@ export interface ProdukItem {
 export class DataKeranjang {
   keranjangItems: ProdukItem[] = [];
 
+  constructor() {
+    const storedKeranjang = localStorage.getItem('app_keranjang');
+    this.keranjangItems = storedKeranjang ? JSON.parse(storedKeranjang) : [];
+  }
+
+  simpanKeStorage() {
+    localStorage.setItem('app_keranjang', JSON.stringify(this.keranjangItems));
+  }
+
   getKeranjang() {
     return this.keranjangItems;
   }
@@ -25,7 +34,7 @@ export class DataKeranjang {
   ) {
     let sudahAda = false;
     for (let i = 0; i < this.keranjangItems.length; i++) {
-      if (this.keranjangItems[i].nama === p_nama) {
+      if (this.keranjangItems[i].id === p_id) {
         this.keranjangItems[i].jumlah += p_jumlah;
         sudahAda = true;
         break;
@@ -40,11 +49,13 @@ export class DataKeranjang {
         jumlah: p_jumlah,
       });
     }
+    this.simpanKeStorage();
   }
 
   hapusItem(index: number) {
     if (index >= 0 && index < this.keranjangItems.length) {
       this.keranjangItems.splice(index, 1);
+      this.simpanKeStorage();
     }
   }
 
@@ -59,5 +70,6 @@ export class DataKeranjang {
 
   kosongkanKeranjang() {
     this.keranjangItems = [];
+    localStorage.removeItem('app_keranjang');
   }
 }

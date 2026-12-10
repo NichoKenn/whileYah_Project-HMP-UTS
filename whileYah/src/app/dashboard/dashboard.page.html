@@ -26,6 +26,21 @@
     </p>
   </div>
 
+  <ion-list *ngIf="isLoading">
+    <ion-item>
+      <ion-text color="medium">Loading... Memuat ringkasan dashboard...</ion-text>
+    </ion-item>
+  </ion-list>
+
+  <ion-card *ngIf="!isLoading && errorMessage" color="danger">
+    <ion-card-content>
+      <ion-text color="light">{{errorMessage}}</ion-text><br>
+      <ion-button fill="outline" color="light" size="small" (click)="refreshData()" style="margin-top: 8px">
+        Coba Lagi
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <ion-grid>
     <ion-row>
       <ion-col>
