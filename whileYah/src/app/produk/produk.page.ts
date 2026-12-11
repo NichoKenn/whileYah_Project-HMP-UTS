@@ -1,10 +1,10 @@
-import { Component, OnInit,ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DataProduk } from '../data-produk';
 import { DataKeranjang } from '../data-keranjang';
 import { AnimationController } from '@ionic/angular';
 import { Login } from '../login';
 import { Router } from '@angular/router';
-import { ProdukCache,Dexieservice } from '../dexieservice';
+import { ProdukCache, Dexieservice } from '../dexieservice';
 
 @Component({
   selector: 'app-produk',
@@ -16,8 +16,8 @@ export class ProdukPage implements OnInit {
   produk: any[] = [];
   searchTerm: string = '';
   isLogin = false;
+
   // Project UAS
-  daftarProduk: ProdukCache[] = [];
   isOffline = false;
   isLoading = false;
   errorMessage = '';
@@ -28,8 +28,6 @@ export class ProdukPage implements OnInit {
     private animationCtrl: AnimationController,
     private login: Login,
     private router: Router,
-    // PROJECT UAS
-    private produkService: DataProduk,
     private dex: Dexieservice,
     private cdr: ChangeDetectorRef
   ) {}
@@ -40,6 +38,18 @@ export class ProdukPage implements OnInit {
       this.router.navigate(['/login']);
     }
     this.inisialisasiProduk();
+
+   // Method belum diajarin
+    window.addEventListener('online', () => {
+      this.isOffline = false;
+      this.errorMessage = '';
+      this.inisialisasiProduk();
+    });
+
+    window.addEventListener('offline', () => {
+      this.isOffline = true;
+      this.cdr.markForCheck();
+    });
   }
 
   ionViewWillEnter() {
@@ -52,30 +62,86 @@ export class ProdukPage implements OnInit {
     const idToko = localStorage.getItem('app_id_toko') ?? '1';
 
     this.dataProduk.getSemuaProduk(idToko).subscribe(
-      (data) => {
+      async (data) => {
         this.produk = [];
+
         for (let i in data) {
           let itemAsli = data[i];
+          let idAsli = 0;
+          if (itemAsli.idproduk) {
+            idAsli = Number(itemAsli.idproduk);
+          } else if (itemAsli.id_produk) {
+            idAsli = Number(itemAsli.id_produk);
+          }
+
+          let stokAsli = 0;
+          if (itemAsli.stok) {
+            stokAsli = Number(itemAsli.stok);
+          }
+
+          const itemCache: ProdukCache = {
+            idproduk: idAsli,
+            nama: itemAsli.nama,
+            url_gambar: itemAsli.url_gambar,
+            harga_beli: Number(itemAsli.harga_beli),
+            harga_jual: Number(itemAsli.harga_jual),
+            kategori: itemAsli.kategori,
+            stok: stokAsli,
+          };
+
+          
+          await this.dex.simpanProduk(itemCache);
+
+          
           this.produk.push({
-            id_produk: Number(itemAsli.id_produk),
-            id: String(itemAsli.id_produk),
+            idproduk: idAsli,
+            id: String(idAsli),
             nama: itemAsli.nama,
             harga_beli: Number(itemAsli.harga_beli),
             harga_jual: Number(itemAsli.harga_jual),
-            stok: Number(itemAsli.stok ?? 0),
+            stok: stokAsli,
             url_gambar: itemAsli.url_gambar,
             kategori: itemAsli.kategori,
             jumlah: 1,
           });
         }
+
+        this.isOffline = false;
         this.isLoading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
-      (error) => {
+      async (error) => {
         console.error('Error mengambil data produk:', error);
+        this.isOffline = true;
         this.isLoading = false;
-        this.errorMessage = 'Gagal mengambil data produk dari server. Pastikan koneksi internet aktif.';
-        this.cdr.detectChanges();
+        this.errorMessage =
+          'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
+
+       
+        try {
+          const dataLokal = await this.dex.getAllProduk();
+          this.produk = [];
+
+          for (let i = 0; i < dataLokal.length; i++) {
+            let itemCache = dataLokal[i];
+            this.produk.push({
+              idproduk: itemCache.idproduk,
+              id: String(itemCache.idproduk),
+              nama: itemCache.nama,
+              harga_beli: itemCache.harga_beli,
+              harga_jual: itemCache.harga_jual,
+              stok: itemCache.stok,
+              url_gambar: itemCache.url_gambar,
+              kategori: itemCache.kategori,
+              jumlah: 1,
+            });
+          }
+        } catch (err) {
+          this.errorMessage =
+            'Gagal mengambil data produk dari server maupun penyimpanan lokal.';
+        }
+
+        this.cdr.markForCheck();
       }
     );
   }
@@ -87,16 +153,14 @@ export class ProdukPage implements OnInit {
     }
     return result;
   }
+
   filterProduk() {
     if (!this.searchTerm) {
       return this.produk;
     }
     return this.produk.filter((item) =>
-      item.nama.toLowerCase().includes(this.searchTerm.toLowerCase()),
+      item.nama.toLowerCase().includes(this.searchTerm.toLowerCase())
     );
-  }
-  getOriginalIndex(item: any): number {
-    return this.produk.indexOf(item);
   }
 
   tambahJumlah(item: any) {
@@ -117,10 +181,9 @@ export class ProdukPage implements OnInit {
         item.id,
         item.nama,
         Number(item.harga_jual),
-        item.jumlah,
+        item.jumlah
       );
       item.jumlah = 1;
     }
   }
-
 }

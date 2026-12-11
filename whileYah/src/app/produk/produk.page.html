@@ -14,7 +14,10 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-
+<ion-item *ngIf="errorMessage !== ''" color="warning" lines="none">
+  <ion-icon name="cloud-offline" slot="start"></ion-icon>
+  <ion-label class="ion-text-wrap">{{ errorMessage }}</ion-label>
+</ion-item>
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
@@ -29,7 +32,7 @@
     </ion-item>
   </ion-list>
 
-  <ion-card *ngIf="!isLoading && errorMessage" color="danger">
+  <ion-card *ngIf="!isLoading && errorMessage !== '' && produk.length === 0" color="danger">
     <ion-card-content>
       <ion-text color="light">{{errorMessage}}</ion-text><br>
       <ion-button fill="outline" color="light" size="small" (click)="inisialisasiProduk()" style="margin-top: 8px">
@@ -38,13 +41,13 @@
     </ion-card-content>
   </ion-card>
 
-  <ion-list *ngIf="!isLoading && !errorMessage && filterProduk().length === 0">
+  <ion-list *ngIf="!isLoading  && filterProduk().length === 0">
     <ion-item>
       <ion-text color="medium">Belum ada data produk.</ion-text>
     </ion-item>
   </ion-list>
 
-  <ion-grid *ngIf="!isLoading && !errorMessage && filterProduk().length > 0">
+  <ion-grid *ngIf="!isLoading && filterProduk().length > 0">
     <ion-row *ngFor="let produk2 of chunkArray(filterProduk(), 2)">
       <ion-col *ngFor="let data of produk2">
         <ion-card style="
