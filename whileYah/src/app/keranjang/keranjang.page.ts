@@ -60,7 +60,11 @@ export class KeranjangPage implements OnInit {
 
     this.isLoading = true;
     this.errorMessage = '';
-    const idToko = Number(localStorage.getItem('app_id_toko') ?? '1');
+    let strToko = localStorage.getItem('app_id_toko');
+    let idToko = 1;
+    if (strToko != null) {
+      idToko = Number(strToko);
+    }
 
     this.transaksiService
       .tambahTransaksiApi(
@@ -81,7 +85,11 @@ export class KeranjangPage implements OnInit {
             this.cdr.detectChanges();
             this.router.navigate(['/transaksi']);
           } else {
-            this.errorMessage = response.message || 'Gagal menyimpan transaksi.';
+            if (response.message != null) {
+              this.errorMessage = response.message;
+            } else {
+              this.errorMessage = 'Gagal menyimpan transaksi.';
+            }
             alert(this.errorMessage);
             this.cdr.detectChanges();
           }

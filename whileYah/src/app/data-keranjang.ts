@@ -14,8 +14,12 @@ export class DataKeranjang {
   keranjangItems: ProdukItem[] = [];
 
   constructor() {
-    const storedKeranjang = localStorage.getItem('app_keranjang');
-    this.keranjangItems = storedKeranjang ? JSON.parse(storedKeranjang) : [];
+   const storedKeranjang = localStorage.getItem('app_keranjang');
+  if (storedKeranjang != null) {
+    this.keranjangItems = JSON.parse(storedKeranjang);
+  } else {
+    this.keranjangItems = [];
+  }
   }
 
   simpanKeStorage() {
