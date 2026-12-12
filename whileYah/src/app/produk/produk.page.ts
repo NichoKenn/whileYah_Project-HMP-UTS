@@ -5,6 +5,7 @@ import { AnimationController } from '@ionic/angular';
 import { Login } from '../login';
 import { Router } from '@angular/router';
 import { ProdukCache, Dexieservice } from '../dexieservice';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-produk',
@@ -21,6 +22,7 @@ export class ProdukPage implements OnInit {
   isOffline = false;
   isLoading = false;
   errorMessage = '';
+  timerSubscription: Subscription | undefined;
 
   constructor(
     private dataProduk: DataProduk,
@@ -51,6 +53,23 @@ export class ProdukPage implements OnInit {
       this.cdr.markForCheck();
     });
   }
+  mulaiTimerKoneksi() {
+    //cek status tiap 3 detik
+  this.timerSubscription = interval(3000).subscribe(() => {
+    if (this.isOffline == false && navigator.onLine == false) {
+      // saat koneksi mati 
+      this.isOffline = true;
+      this.errorMessage =
+        'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
+      this.cdr.markForCheck();
+    } else if (this.isOffline == true && navigator.onLine == true) {
+      // Saat koneksi menyala kembali dan mulai melakukan sinkronasi ulan g
+      this.isOffline = false;
+      this.errorMessage = '';
+      this.inisialisasiProduk();
+    }
+  });
+}
 
   ionViewWillEnter() {
     this.inisialisasiProduk();

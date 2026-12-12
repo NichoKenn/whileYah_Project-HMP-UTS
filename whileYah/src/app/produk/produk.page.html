@@ -14,16 +14,17 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-item *ngIf="errorMessage !== ''" color="warning" lines="none">
-  <ion-icon name="cloud-offline" slot="start"></ion-icon>
-  <ion-label class="ion-text-wrap">{{ errorMessage }}</ion-label>
-</ion-item>
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Produk</ion-title>
     </ion-toolbar>
   </ion-header>
+  <ion-item *ngIf="!isLoading && errorMessage !== '' && produk.length > 0" color="warning" lines="none">
+    <ion-icon name="cloud-offline" slot="start"></ion-icon>
+    <ion-label class="ion-text-wrap">{{ errorMessage }}</ion-label>
+  </ion-item>
+
   <ion-searchbar [(ngModel)]="searchTerm" placeholder="Ketik nama barang disini..."></ion-searchbar>
 
   <ion-list *ngIf="isLoading">
@@ -41,7 +42,7 @@
     </ion-card-content>
   </ion-card>
 
-  <ion-list *ngIf="!isLoading  && filterProduk().length === 0">
+  <ion-list *ngIf="!isLoading && errorMessage === '' && filterProduk().length === 0">
     <ion-item>
       <ion-text color="medium">Belum ada data produk.</ion-text>
     </ion-item>
@@ -57,7 +58,7 @@
             flex-direction: column;
             justify-content: space-between;
           ">
-          <div routerLink="/produkdetail/{{data.id_produk}}" style="cursor: pointer">
+          <div routerLink="/produkdetail/{{data.idproduk}}" style="cursor: pointer">
             <ion-img [src]="data.url_gambar ? data.url_gambar : 'https://ubaya.fun/no_image.jpg'" style="
                 height: 120px;
                 object-fit: contain;
