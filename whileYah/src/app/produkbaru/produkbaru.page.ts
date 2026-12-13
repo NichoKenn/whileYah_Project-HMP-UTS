@@ -31,18 +31,35 @@ export class ProdukbaruPage implements OnInit {
   isLoading: boolean = false;
   errorMessage: string = '';
 
-  base64: any
-  imageType: string = 'URL'
-  isAlertOpen = false;
+  base64: any;
+  imageType: string = 'URL';
+  // isAlertOpen = false;
 
   async captureImage() {
-    const image = await Camera.getPhoto({
-      quality: 50,
-      resultType: CameraResultType.Base64,
-      source: CameraSource.Camera,
-    });
-    const base64Image = 'data:image/png;base64,' + image.base64String;
-    this.base64 = base64Image;
+    this.errorMessage = '';
+    try {
+      const image = await Camera.getPhoto({
+        quality: 50,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera,
+      });
+      const base64Image = 'data:image/png;base64,' + image.base64String;
+      this.base64 = base64Image;
+      this.cdr.markForCheck();
+    } catch (error: any) {
+      console.error('Error kamera:', error);
+      const pesan = String(error?.message || error).toLowerCase();
+
+      if (pesan.includes('cancel')) {
+        this.errorMessage = 'Pengambilan foto dibatalkan.';
+      } else {
+        this.errorMessage =
+          'Izin akses kamera ditolak atau kamera tidak tersedia. Silakan izinkan kamera di pengaturan atau pilih opsi URL.';
+        alert(this.errorMessage);
+      }
+
+      this.cdr.markForCheck();
+    }
   }
 
   constructor(
@@ -50,7 +67,7 @@ export class ProdukbaruPage implements OnInit {
     private router: Router,
     private login: Login,
     private cdr: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.isLogin = this.login.isLogin;
@@ -74,60 +91,90 @@ export class ProdukbaruPage implements OnInit {
     this.errorMessage = '';
 
     if (this.cekValidasi()) {
+      if (this.imageType == 'Camera' && !this.base64) {
+        this.errorMessage = 'Silakan ambil foto produk terlebih dahulu.';
+        alert(this.errorMessage);
+        return;
+      }
+
       this.isLoading = true;
       const idToko = Number(localStorage.getItem('app_id_toko') ?? '1');
 
       if (this.imageType == 'Camera') {
-        this.url = "https://ubaya.fun/hybrid/160424032/simobile/images/" + this.nama + ".png"
+        this.url =
+          'https://ubaya.fun/hybrid/160424032/simobile/images/' +
+          this.nama +
+          '.png';
         this.dataProduk.uploadImage(this.nama, this.base64).subscribe(
           (response: any) => {
             if (response.result === 'success') {
-              alert("photo uploaded");
-            }
-          }
-        )
-      }
-
-      this.dataProduk
-        .addProduk(
-          this.nama,
-          this.url,
-          Number(this.stok),
-          Number(this.harga_beli),
-          Number(this.harga_jual),
-          this.kategori,
-          idToko,
-        )
-        .subscribe(
-          (response: any) => {
-            this.isLoading = false;
-            if (response.result === 'success') {
-              alert('Produk berhasil disimpan!');
-              this.nama = '';
-              this.url = '';
-              this.stok = 0;
-              this.harga_beli = 0;
-              this.harga_jual = 0;
-              this.kategori = '';
-              this.isSubmitted = false;
-              this.cdr.detectChanges();
-              this.router.navigate(['/produk']);
+              alert('photo uploaded');
+              this.simpanProdukApi(idToko);
             } else {
-              this.errorMessage = response.message || 'Gagal menyimpan data produk.';
+              this.isLoading = false;
+              this.errorMessage = 'Gagal upload foto produk.';
               alert(this.errorMessage);
-              this.cdr.detectChanges();
+              this.cdr.markForCheck();
             }
           },
           (error) => {
-            console.error('Error tambah produk:', error);
+            console.error('Error upload foto:', error);
             this.isLoading = false;
-            this.errorMessage = 'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
+            this.errorMessage =
+              'Gagal upload foto ke server. Pastikan koneksi internet aktif.';
             alert(this.errorMessage);
-            this.cdr.detectChanges();
+            this.cdr.markForCheck();
           },
         );
+      } else {
+        this.simpanProdukApi(idToko);
+      }
     } else {
       console.log('Form belum valid!');
     }
+  }
+
+  simpanProdukApi(idToko: number) {
+    this.dataProduk
+      .addProduk(
+        this.nama,
+        this.url,
+        Number(this.stok),
+        Number(this.harga_beli),
+        Number(this.harga_jual),
+        this.kategori,
+        idToko,
+      )
+      .subscribe(
+        (response: any) => {
+          this.isLoading = false;
+          if (response.result === 'success') {
+            alert('Produk berhasil disimpan!');
+            this.nama = '';
+            this.url = '';
+            this.base64 = '';
+            this.stok = 0;
+            this.harga_beli = 0;
+            this.harga_jual = 0;
+            this.kategori = '';
+            this.isSubmitted = false;
+            this.cdr.markForCheck();
+            this.router.navigate(['/produk']);
+          } else {
+            this.errorMessage =
+              response.message || 'Gagal menyimpan data produk.';
+            alert(this.errorMessage);
+            this.cdr.markForCheck();
+          }
+        },
+        (error) => {
+          console.error('Error tambah produk:', error);
+          this.isLoading = false;
+          this.errorMessage =
+            'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
+          alert(this.errorMessage);
+          this.cdr.markForCheck();
+        },
+      );
   }
 }
