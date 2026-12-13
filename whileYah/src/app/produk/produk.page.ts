@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DataProduk } from '../data-produk';
 import { DataKeranjang } from '../data-keranjang';
-import { AnimationController } from '@ionic/angular';
+// import { AnimationController } from '@ionic/angular';
 import { Login } from '../login';
 import { Router } from '@angular/router';
 import { ProdukCache, Dexieservice } from '../dexieservice';
@@ -27,11 +27,11 @@ export class ProdukPage implements OnInit {
   constructor(
     private dataProduk: DataProduk,
     private dataKeranjang: DataKeranjang,
-    private animationCtrl: AnimationController,
+    // private animationCtrl: AnimationController,
     private login: Login,
     private router: Router,
     private dex: Dexieservice,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -41,7 +41,7 @@ export class ProdukPage implements OnInit {
     }
     this.inisialisasiProduk();
 
-   // Method belum diajarin
+    // Method belum diajarin
     window.addEventListener('online', () => {
       this.isOffline = false;
       this.errorMessage = '';
@@ -55,21 +55,21 @@ export class ProdukPage implements OnInit {
   }
   mulaiTimerKoneksi() {
     //cek status tiap 3 detik
-  this.timerSubscription = interval(3000).subscribe(() => {
-    if (this.isOffline == false && navigator.onLine == false) {
-      // saat koneksi mati 
-      this.isOffline = true;
-      this.errorMessage =
-        'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
-      this.cdr.markForCheck();
-    } else if (this.isOffline == true && navigator.onLine == true) {
-      // Saat koneksi menyala kembali dan mulai melakukan sinkronasi ulan g
-      this.isOffline = false;
-      this.errorMessage = '';
-      this.inisialisasiProduk();
-    }
-  });
-}
+    this.timerSubscription = interval(3000).subscribe(() => {
+      if (this.isOffline == false && navigator.onLine == false) {
+        // saat koneksi mati
+        this.isOffline = true;
+        this.errorMessage =
+          'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
+        this.cdr.markForCheck();
+      } else if (this.isOffline == true && navigator.onLine == true) {
+        // Saat koneksi menyala kembali dan mulai melakukan sinkronasi ulan g
+        this.isOffline = false;
+        this.errorMessage = '';
+        this.inisialisasiProduk();
+      }
+    });
+  }
 
   ionViewWillEnter() {
     this.inisialisasiProduk();
@@ -108,10 +108,8 @@ export class ProdukPage implements OnInit {
             stok: stokAsli,
           };
 
-          
           await this.dex.simpanProduk(itemCache);
 
-          
           this.produk.push({
             idproduk: idAsli,
             id: String(idAsli),
@@ -136,7 +134,6 @@ export class ProdukPage implements OnInit {
         this.errorMessage =
           'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
 
-       
         try {
           const dataLokal = await this.dex.getAllProduk();
           this.produk = [];
@@ -161,7 +158,7 @@ export class ProdukPage implements OnInit {
         }
 
         this.cdr.markForCheck();
-      }
+      },
     );
   }
 
@@ -178,7 +175,7 @@ export class ProdukPage implements OnInit {
       return this.produk;
     }
     return this.produk.filter((item) =>
-      item.nama.toLowerCase().includes(this.searchTerm.toLowerCase())
+      item.nama.toLowerCase().includes(this.searchTerm.toLowerCase()),
     );
   }
 
@@ -200,7 +197,7 @@ export class ProdukPage implements OnInit {
         item.id,
         item.nama,
         Number(item.harga_jual),
-        item.jumlah
+        item.jumlah,
       );
       item.jumlah = 1;
     }
