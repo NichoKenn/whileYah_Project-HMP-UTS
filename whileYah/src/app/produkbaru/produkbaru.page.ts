@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DataProduk } from '../data-produk';
 import { Router } from '@angular/router';
 import { Login } from '../login';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-produkbaru',
@@ -30,12 +31,26 @@ export class ProdukbaruPage implements OnInit {
   isLoading: boolean = false;
   errorMessage: string = '';
 
+  base64: any
+  imageType: string = 'URL'
+  isAlertOpen = false;
+
+  async captureImage() {
+    const image = await Camera.getPhoto({
+      quality: 50,
+      resultType: CameraResultType.Base64,
+      source: CameraSource.Camera,
+    });
+    const base64Image = 'data:image/png;base64,' + image.base64String;
+    this.base64 = base64Image;
+  }
+
   constructor(
     private dataProduk: DataProduk,
     private router: Router,
     private login: Login,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.isLogin = this.login.isLogin;
@@ -61,6 +76,17 @@ export class ProdukbaruPage implements OnInit {
     if (this.cekValidasi()) {
       this.isLoading = true;
       const idToko = Number(localStorage.getItem('app_id_toko') ?? '1');
+
+      if (this.imageType == 'Camera') {
+        this.url = "https://ubaya.fun/hybrid/160424032/simobile/images/" + this.nama + ".png"
+        this.dataProduk.uploadImage(this.nama, this.base64).subscribe(
+          (response: any) => {
+            if (response.result === 'success') {
+              alert("photo uploaded");
+            }
+          }
+        )
+      }
 
       this.dataProduk
         .addProduk(

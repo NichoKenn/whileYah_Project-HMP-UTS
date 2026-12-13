@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
   selector: 'app-root',
@@ -18,5 +19,8 @@ export class AppComponent {
       document.body.classList.add('light');
       document.body.classList.remove('dark');
     }
+
+    defineCustomElements(window);
+
   }
 }

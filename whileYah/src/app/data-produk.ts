@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 export class DataProduk {
     private baseUrl = 'https://ubaya.fun/hybrid/160424032/simobile/';
 
-    constructor(private http: HttpClient) {}
+    constructor(private http: HttpClient) { }
 
     getSemuaProduk(idToko: number | string = 1): Observable<any> {
         return this.http.get(this.baseUrl + 'produk.php?id_toko=' + idToko);
@@ -74,6 +74,16 @@ export class DataProduk {
 
         return this.http.post(this.baseUrl + 'delete_produk.php', urlEncodedData, { headers });
     }
+
+    uploadImage(p_name: string, p_base64: string) {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('name', p_name.toString());
+        body.set('base64', p_base64.toString());
+        const urlEncodedData = body.toString();
+        return this.http.post(this.baseUrl + 'upload_foto.php', urlEncodedData, { headers });
+    }
+
     produk = [
         {
             id: "P1",

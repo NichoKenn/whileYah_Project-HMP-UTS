@@ -19,12 +19,27 @@
         <p style="padding-left: 16px; font-size: 12px; margin-top: 5px; color: var(--ion-color-danger);">Nama produk wajib diisi.</p>
       </ion-text>
 
-      <ion-item>
+      <!-- <ion-item>
         <ion-input type="url" label="URL Gambar" labelPlacement="floating" placeholder="https://contoh.com/gambar.jpg"
           [(ngModel)]="url" name="url">
         </ion-input>
       </ion-item>
-      <img *ngIf="url" [src]="url" style="max-width: 150px; max-height: 150px; object-fit: cover; margin: 10px auto; display: block;" />
+      <img *ngIf="url" [src]="url" style="max-width: 150px; max-height: 150px; object-fit: cover; margin: 10px auto; display: block;" /> -->
+      <ion-item>
+        <ion-radio-group [(ngModel)]="imageType">
+          <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
+          <ion-radio value="Camera" justify="start" labelPlacement="end">Camera</ion-radio>
+        </ion-radio-group>
+      </ion-item>
+      <ion-item *ngIf="imageType=='Camera'">
+        <ion-button (click)="captureImage()">Capture Image</ion-button>
+        <ion-img [src]="base64" />
+      </ion-item>
+      <ion-item *ngIf="imageType=='URL'">
+        <ion-input [(ngModel)]="url" label="URL" labelPlacement="floating" />
+        <ion-img [src]="url" />
+      </ion-item>
+
 
       <ion-item>
         <ion-input type="number" label="Stok" labelPlacement="floating" placeholder="Masukkan jumlah stok"
