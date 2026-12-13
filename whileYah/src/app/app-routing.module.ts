@@ -74,7 +74,11 @@ const routes: Routes = [
     path: 'login',
     loadChildren: () =>
       import('./login/login.module').then((m) => m.LoginPageModule),
+  },  {
+    path: 'cabang',
+    loadChildren: () => import('./cabang/cabang.module').then( m => m.CabangPageModule)
   },
+
 ];
 
 @NgModule({

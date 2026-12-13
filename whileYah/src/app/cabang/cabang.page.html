@@ -1,0 +1,52 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Lokasi Cabang</ion-title>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="loadCabang()">
+        <ion-icon name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-item *ngIf="isLoading" lines="none">
+    <ion-spinner name="crescent" slot="start"></ion-spinner>
+    <ion-label>Memuat lokasi cabang...</ion-label>
+  </ion-item>
+
+  <ion-card *ngIf="!isLoading && errorMessage" color="danger">
+    <ion-card-content>
+      <ion-text color="light">{{ errorMessage }}</ion-text><br />
+      <ion-button
+        fill="outline"
+        color="light"
+        size="small"
+        (click)="loadCabang()"
+        style="margin-top: 8px"
+      >
+        Coba Lagi
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div id="map"></div>
+
+  <ion-list *ngIf="!isLoading && daftarCabang.length > 0">
+    <ion-list-header>
+      <ion-label>Daftar Cabang Toko</ion-label>
+    </ion-list-header>
+    <ion-item *ngFor="let c of daftarCabang" button (click)="fokusCabang(c)">
+      <ion-icon name="location" color="primary" slot="start"></ion-icon>
+      <ion-label>
+        <h2><b>{{ c.nama }}</b></h2>
+        <p>{{ c.alamat }}</p>
+        <p>Jam Operasional: {{ c.jam_buka }} - {{ c.jam_tutup }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

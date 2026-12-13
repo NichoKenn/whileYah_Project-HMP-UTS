@@ -2,6 +2,16 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+export interface CabangToko {
+  id_toko: number;
+  nama: string;
+  alamat: string;
+  jam_buka: string;
+  jam_tutup: string;
+  latitude: number;
+  longitude: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -9,6 +19,10 @@ export class DataProfil {
   private baseUrl = 'https://ubaya.fun/hybrid/160424032/simobile/';
 
   constructor(private http: HttpClient) {}
+
+  getSemuaCabang(): Observable<any> {
+    return this.http.get(this.baseUrl + 'get_location.php');
+  }
 
   getPenggunaByUsername(username: string): Observable<any> {
     return this.http.get(this.baseUrl + 'pengguna.php?username=' + username);
@@ -22,7 +36,9 @@ export class DataProfil {
     body.set('id', idToko.toString());
     const urlEncodedData = body.toString();
 
-    return this.http.post(this.baseUrl + 'toko.php', urlEncodedData, { headers });
+    return this.http.post(this.baseUrl + 'toko.php', urlEncodedData, {
+      headers,
+    });
   }
 
   updatePengguna(
