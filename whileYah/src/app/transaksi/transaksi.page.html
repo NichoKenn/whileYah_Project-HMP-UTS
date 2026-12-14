@@ -27,8 +27,14 @@
 
   <ion-card *ngIf="!isLoading && errorMessage" color="danger">
     <ion-card-content>
-      <ion-text color="light">{{errorMessage}}</ion-text><br>
-      <ion-button fill="outline" color="light" size="small" (click)="muatTransaksi()" style="margin-top: 8px">
+      <ion-text color="light">{{errorMessage}}</ion-text><br />
+      <ion-button
+        fill="outline"
+        color="light"
+        size="small"
+        (click)="muatTransaksi()"
+        style="margin-top: 8px"
+      >
         Coba Lagi
       </ion-button>
     </ion-card-content>
@@ -40,10 +46,13 @@
     </ion-item>
   </ion-list>
 
-  <ion-accordion-group expand="inset" *ngIf="!isLoading && !errorMessage && isiTransaksi.length > 0">
+  <ion-accordion-group
+    expand="inset"
+    *ngIf="!isLoading && !errorMessage && isiTransaksi.length > 0"
+  >
     <ion-accordion *ngFor="let trx of isiTransaksi" [value]="trx.nomor_nota">
       <ion-item slot="header" color="primary">
-        <ion-label style="text-align: center;">
+        <ion-label style="text-align: center">
           {{ trx.nomor_nota }} - {{ trx.tanggal }}
         </ion-label>
       </ion-item>
@@ -59,9 +68,12 @@
           <ion-item *ngFor="let item of trx.items">
             <ion-label>
               <h2><b>{{ item.nama }}</b></h2>
-              <p>Jumlah: {{ item.jumlah }} x Rp.{{ item.harga_jual }}</p>
+              <p>
+                Jumlah: {{ item.jumlah }} x Rp.{{ item.jumlah > 0 ?
+                (item.subtotal / item.jumlah) : 0 }}
+              </p>
             </ion-label>
-            <ion-note slot="end" color="secondary" style="font-size: 13px;">
+            <ion-note slot="end" color="secondary" style="font-size: 13px">
               Subtotal: Rp.{{ item.subtotal }}
             </ion-note>
           </ion-item>
