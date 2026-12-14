@@ -1,7 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DataProduk } from '../data-produk';
 import { DataKeranjang } from '../data-keranjang';
-// import { AnimationController } from '@ionic/angular';
 import { Login } from '../login';
 import { Router } from '@angular/router';
 import { ProdukCache, Dexieservice } from '../dexieservice';
@@ -27,7 +26,6 @@ export class ProdukPage implements OnInit {
   constructor(
     private dataProduk: DataProduk,
     private dataKeranjang: DataKeranjang,
-    // private animationCtrl: AnimationController,
     private login: Login,
     private router: Router,
     private dex: Dexieservice,
@@ -40,30 +38,17 @@ export class ProdukPage implements OnInit {
       this.router.navigate(['/login']);
     }
     this.inisialisasiProduk();
-
-    // Method belum diajarin
-    window.addEventListener('online', () => {
-      this.isOffline = false;
-      this.errorMessage = '';
-      this.inisialisasiProduk();
-    });
-
-    window.addEventListener('offline', () => {
-      this.isOffline = true;
-      this.cdr.markForCheck();
-    });
+    this.mulaiTimerKoneksi();
   }
+
   mulaiTimerKoneksi() {
-    //cek status tiap 3 detik
     this.timerSubscription = interval(3000).subscribe(() => {
       if (this.isOffline == false && navigator.onLine == false) {
-        // saat koneksi mati
         this.isOffline = true;
         this.errorMessage =
           'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
         this.cdr.markForCheck();
       } else if (this.isOffline == true && navigator.onLine == true) {
-        // Saat koneksi menyala kembali dan mulai melakukan sinkronasi ulan g
         this.isOffline = false;
         this.errorMessage = '';
         this.inisialisasiProduk();
@@ -78,7 +63,11 @@ export class ProdukPage implements OnInit {
   inisialisasiProduk() {
     this.isLoading = true;
     this.errorMessage = '';
-    const idToko = localStorage.getItem('app_id_toko') ?? '1';
+
+    let idToko = localStorage.getItem('app_id_toko');
+    if (idToko == null) {
+      idToko = '1';
+    }
 
     this.dataProduk.getSemuaProduk(idToko).subscribe(
       async (data) => {
