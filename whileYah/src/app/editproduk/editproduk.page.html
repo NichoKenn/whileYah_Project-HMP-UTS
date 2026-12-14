@@ -34,13 +34,27 @@
         <p style="padding-left: 16px; font-size: 12px; margin-top: 5px;">Nama produk wajib diisi.</p>
       </ion-text>
 
-      <ion-item>
+      <!-- <ion-item>
         <ion-input type="url" label="URL Gambar" labelPlacement="floating" placeholder="https://contoh.com/gambar.jpg"
           [(ngModel)]="url_gambar" name="url_gambar">
         </ion-input>
       </ion-item>
       <ion-item *ngIf="url_gambar" lines="none">
         <ion-img [src]="url_gambar" style="max-width: 150px; max-height: 150px; object-fit: cover; margin: 10px auto;"></ion-img>
+      </ion-item> -->
+      <ion-item>
+        <ion-radio-group [(ngModel)]="imageType">
+          <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
+          <ion-radio value="Camera" justify="start" labelPlacement="end">Camera</ion-radio>
+        </ion-radio-group>
+      </ion-item>
+      <ion-item *ngIf="imageType=='Camera'">
+        <ion-button (click)="captureImage()">Capture Image</ion-button>
+        <ion-img [src]="base64" />
+      </ion-item>
+      <ion-item *ngIf="imageType=='URL'">
+        <ion-input [(ngModel)]="url_gambar" label="URL" labelPlacement="floating" />
+        <ion-img [src]="url_gambar" />
       </ion-item>
 
       <ion-item>
