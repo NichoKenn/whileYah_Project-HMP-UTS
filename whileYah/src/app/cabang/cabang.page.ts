@@ -34,6 +34,7 @@ export class CabangPage implements OnInit {
       return;
     }
     this.getCoordinates();
+    this.loadCabang();
   }
 
   ionViewDidEnter() {

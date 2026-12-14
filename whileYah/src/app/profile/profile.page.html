@@ -38,8 +38,14 @@
 
   <ion-card *ngIf="!isLoading && errorMessage" color="danger">
     <ion-card-content>
-      <ion-text color="light">{{errorMessage}}</ion-text><br>
-      <ion-button fill="outline" color="light" size="small" (click)="loadProfil()" style="margin-top: 8px">
+      <ion-text color="light">{{errorMessage}}</ion-text><br />
+      <ion-button
+        fill="outline"
+        color="light"
+        size="small"
+        (click)="loadProfil()"
+        style="margin-top: 8px"
+      >
         Muat Ulang
       </ion-button>
     </ion-card-content>
@@ -117,7 +123,12 @@
       <ion-label style="font-size: 18px">Info Pribadi</ion-label>
     </ion-card-header>
     <ion-card-content>
-      <ion-item color="light">
+      <ion-item
+        style="
+          --background: var(--ion-background-color-step-100);
+          border-radius: 8px;
+        "
+      >
         <ion-input
           label="ID Pengguna:"
           labelPlacement="stacked"
@@ -127,7 +138,12 @@
         ></ion-input>
         <ion-badge color="medium" slot="end">Tidak bisa diedit</ion-badge>
       </ion-item>
-      <ion-item color="light">
+      <ion-item
+        style="
+          --background: var(--ion-background-color-step-100);
+          border-radius: 8px;
+        "
+      >
         <ion-input
           label="Username:"
           labelPlacement="stacked"
