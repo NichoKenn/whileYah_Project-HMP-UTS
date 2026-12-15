@@ -1,6 +1,8 @@
 {
   "name": "SIMOBILE",
   "short_name": "SIMOBILE",
+  "theme_color": "#28ba62",
+  "background_color": "#ffffff",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",
