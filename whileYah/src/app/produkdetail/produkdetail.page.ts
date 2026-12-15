@@ -15,6 +15,7 @@ export class ProdukdetailPage implements OnInit {
   produk: any = {};
   isLoading: boolean = false;
   errorMessage: string = '';
+  deleteErrorMessage: string = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -28,17 +29,18 @@ export class ProdukdetailPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
+    } else {
+      this.route.params.subscribe((params) => {
+        this.id = Number(params['id']);
+        if (this.id > 0) {
+          this.loadDetail();
+        }
+      });
     }
-    this.route.params.subscribe((params) => {
-      this.id = Number(params['id']);
-      if (this.id > 0) {
-        this.loadDetail();
-      }
-    });
   }
 
   ionViewWillEnter() {
-    if (this.id > 0) {
+    if (this.login.isLogin && this.id > 0) {
       this.loadDetail();
     }
   }
@@ -46,6 +48,7 @@ export class ProdukdetailPage implements OnInit {
   loadDetail() {
     this.isLoading = true;
     this.errorMessage = '';
+    this.deleteErrorMessage = '';
 
     this.dataProduk.produkDetail(this.id).subscribe(
       (data) => {
@@ -61,7 +64,8 @@ export class ProdukdetailPage implements OnInit {
       (error) => {
         console.error('Error mengambil detail produk:', error);
         this.isLoading = false;
-        this.errorMessage = 'Gagal mengambil detail produk dari server. Pastikan koneksi internet aktif.';
+        this.errorMessage =
+          'Gagal mengambil detail produk dari server. Pastikan koneksi internet aktif.';
         this.cdr.detectChanges();
       },
     );
@@ -73,7 +77,7 @@ export class ProdukdetailPage implements OnInit {
     }
 
     this.isLoading = true;
-    this.errorMessage = '';
+    this.deleteErrorMessage = '';
 
     this.dataProduk.deleteProduk(Number(id)).subscribe(
       (response: any) => {
@@ -83,16 +87,18 @@ export class ProdukdetailPage implements OnInit {
           this.cdr.detectChanges();
           this.router.navigate(['/produk']);
         } else {
-          this.errorMessage = response.message || 'Gagal menghapus produk.';
-          alert(this.errorMessage);
+          this.deleteErrorMessage =
+            response.message || 'Gagal menghapus produk.';
+          alert(this.deleteErrorMessage);
           this.cdr.detectChanges();
         }
       },
       (error) => {
         console.error('Error hapus produk:', error);
         this.isLoading = false;
-        this.errorMessage = 'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
-        alert(this.errorMessage);
+        this.deleteErrorMessage =
+          'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
+        alert(this.deleteErrorMessage);
         this.cdr.detectChanges();
       },
     );

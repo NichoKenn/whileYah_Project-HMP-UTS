@@ -22,8 +22,9 @@ export class PengaturanPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
+    } else {
+      this.isDarkMode = document.body.classList.contains('dark');
     }
-    this.isDarkMode = document.body.classList.contains('dark');
   }
 
   gantiTema(event: any) {

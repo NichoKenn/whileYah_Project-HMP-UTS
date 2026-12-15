@@ -15,6 +15,8 @@ export class DashboardPage implements OnInit {
   daftarTransaksi: TransaksiModel[] = [];
   isLogin = false;
   isLoading = false;
+  isLoadingProduk = false;
+  isLoadingTransaksi = false;
   errorMessage = '';
 
   constructor(
@@ -41,6 +43,8 @@ export class DashboardPage implements OnInit {
   }
 
   refreshData() {
+    this.isLoadingProduk = true;
+    this.isLoadingTransaksi = true;
     this.isLoading = true;
     this.errorMessage = '';
     const idToko = localStorage.getItem('app_id_toko') ?? '1';
@@ -48,12 +52,15 @@ export class DashboardPage implements OnInit {
     this.dataProduk.getSemuaProduk(idToko).subscribe(
       (data) => {
         this.produk = data ?? [];
+        this.isLoadingProduk = false;
+        this.isLoading = this.isLoadingProduk || this.isLoadingTransaksi;
         this.cdr.detectChanges();
       },
       (error) => {
         console.error('Error mengambil produk dashboard:', error);
         this.errorMessage = 'Gagal memuat data dashboard dari server.';
-        this.isLoading = false;
+        this.isLoadingProduk = false;
+        this.isLoading = this.isLoadingProduk || this.isLoadingTransaksi;
         this.cdr.detectChanges();
       },
     );
@@ -61,13 +68,15 @@ export class DashboardPage implements OnInit {
     this.dataTransaksi.getTransaksiList(idToko).subscribe(
       (data) => {
         this.daftarTransaksi = data ?? [];
-        this.isLoading = false;
+        this.isLoadingTransaksi = false;
+        this.isLoading = this.isLoadingProduk || this.isLoadingTransaksi;
         this.cdr.detectChanges();
       },
       (error) => {
         console.error('Error mengambil transaksi dashboard:', error);
         this.errorMessage = 'Gagal memuat ringkasan transaksi dari server.';
-        this.isLoading = false;
+        this.isLoadingTransaksi = false;
+        this.isLoading = this.isLoadingProduk || this.isLoadingTransaksi;
         this.cdr.detectChanges();
       },
     );

@@ -17,8 +17,14 @@
 
     <ion-card *ngIf="!isLoading && errorMessage" color="danger">
       <ion-card-content>
-        <ion-text color="light">{{errorMessage}}</ion-text><br>
-        <ion-button fill="outline" color="light" size="small" (click)="loadProduk()" style="margin-top: 8px">
+        <ion-text color="light">{{errorMessage}}</ion-text><br />
+        <ion-button
+          fill="outline"
+          color="light"
+          size="small"
+          (click)="loadProduk()"
+          style="margin-top: 8px"
+        >
           Muat Ulang
         </ion-button>
       </ion-card-content>
@@ -26,76 +32,122 @@
 
     <ion-list>
       <ion-item>
-        <ion-input label="Nama Produk" labelPlacement="floating" placeholder="Nama wajib diisi"
-          type="text" [(ngModel)]="nama" name="nama">
+        <ion-input
+          label="Nama Produk"
+          labelPlacement="floating"
+          placeholder="Nama wajib diisi"
+          type="text"
+          [(ngModel)]="nama"
+          name="nama"
+        >
         </ion-input>
       </ion-item>
       <ion-text color="danger" *ngIf="isSubmitted && nama === ''">
-        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px;">Nama produk wajib diisi.</p>
+        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px">
+          Nama produk wajib diisi.
+        </p>
       </ion-text>
 
-      <!-- <ion-item>
-        <ion-input type="url" label="URL Gambar" labelPlacement="floating" placeholder="https://contoh.com/gambar.jpg"
-          [(ngModel)]="url_gambar" name="url_gambar">
-        </ion-input>
-      </ion-item>
-      <ion-item *ngIf="url_gambar" lines="none">
-        <ion-img [src]="url_gambar" style="max-width: 150px; max-height: 150px; object-fit: cover; margin: 10px auto;"></ion-img>
-      </ion-item> -->
       <ion-item>
         <ion-radio-group [(ngModel)]="imageType">
-          <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
-          <ion-radio value="Camera" justify="start" labelPlacement="end">Camera</ion-radio>
+          <ion-radio value="URL" justify="start" labelPlacement="end"
+            >URL</ion-radio
+          >
+          <ion-radio value="Camera" justify="start" labelPlacement="end"
+            >Camera</ion-radio
+          >
         </ion-radio-group>
       </ion-item>
       <ion-item *ngIf="imageType=='Camera'">
         <ion-button (click)="captureImage()">Capture Image</ion-button>
-        <ion-img [src]="base64" />
+        <ion-img *ngIf="base64" [src]="base64" />
       </ion-item>
       <ion-item *ngIf="imageType=='URL'">
-        <ion-input [(ngModel)]="url_gambar" label="URL" labelPlacement="floating" />
-        <ion-img [src]="url_gambar" />
+        <ion-input
+          [(ngModel)]="url_gambar"
+          label="URL"
+          labelPlacement="floating"
+        />
+        <ion-img *ngIf="url_gambar" [src]="url_gambar" />
       </ion-item>
 
       <ion-item>
-        <ion-select label="Kategori" labelPlacement="floating" placeholder="Pilih kategori"
-          [(ngModel)]="kategori" name="kategori">
-          <ion-select-option *ngFor="let kat of arr_kategori" [value]="kat">{{ kat }}</ion-select-option>
+        <ion-select
+          label="Kategori"
+          labelPlacement="floating"
+          placeholder="Pilih kategori"
+          [(ngModel)]="kategori"
+          name="kategori"
+        >
+          <ion-select-option *ngFor="let kat of arr_kategori" [value]="kat"
+            >{{ kat }}</ion-select-option
+          >
         </ion-select>
       </ion-item>
       <ion-text color="danger" *ngIf="isSubmitted && kategori === ''">
-        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px;">Kategori wajib dipilih.</p>
+        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px">
+          Kategori wajib dipilih.
+        </p>
       </ion-text>
 
       <ion-item>
-        <ion-input label="Stok Barang" labelPlacement="floating" placeholder="Stok wajib diisi"
-          type="number" [(ngModel)]="stok" name="stok">
+        <ion-input
+          label="Stok Barang"
+          labelPlacement="floating"
+          placeholder="Stok wajib diisi"
+          type="number"
+          [(ngModel)]="stok"
+          name="stok"
+        >
         </ion-input>
       </ion-item>
       <ion-text color="danger" *ngIf="isSubmitted && stok < 0">
-        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px;">Stok tidak boleh negatif.</p>
+        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px">
+          Stok tidak boleh negatif.
+        </p>
       </ion-text>
 
       <ion-item>
-        <ion-input label="Harga Jual (Rp)" labelPlacement="floating" placeholder="Harga jual wajib diisi"
-          type="number" [(ngModel)]="harga_jual" name="harga_jual">
+        <ion-input
+          label="Harga Jual (Rp)"
+          labelPlacement="floating"
+          placeholder="Harga jual wajib diisi"
+          type="number"
+          [(ngModel)]="harga_jual"
+          name="harga_jual"
+        >
         </ion-input>
       </ion-item>
       <ion-text color="danger" *ngIf="isSubmitted && harga_jual <= 0">
-        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px;">Harga jual harus lebih dari 0.</p>
+        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px">
+          Harga jual harus lebih dari 0.
+        </p>
       </ion-text>
 
       <ion-item>
-        <ion-input label="Harga Beli (Rp)" labelPlacement="floating" placeholder="Harga beli wajib diisi"
-          type="number" [(ngModel)]="harga_beli" name="harga_beli">
+        <ion-input
+          label="Harga Beli (Rp)"
+          labelPlacement="floating"
+          placeholder="Harga beli wajib diisi"
+          type="number"
+          [(ngModel)]="harga_beli"
+          name="harga_beli"
+        >
         </ion-input>
       </ion-item>
       <ion-text color="danger" *ngIf="isSubmitted && harga_beli <= 0">
-        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px;">Harga beli harus lebih dari 0.</p>
+        <p style="padding-left: 16px; font-size: 12px; margin-top: 5px">
+          Harga beli harus lebih dari 0.
+        </p>
       </ion-text>
 
       <ion-item lines="none">
-        <ion-button (click)="simpanEdit()" [disabled]="isLoading" expand="block" style="width: 100%; margin-top: 16px;">
+        <ion-button
+          (click)="simpanEdit()"
+          [disabled]="isLoading"
+          expand="block"
+          style="width: 100%; margin-top: 16px"
+        >
           {{ isLoading ? 'Menyimpan...' : 'Update Produk' }}
         </ion-button>
       </ion-item>

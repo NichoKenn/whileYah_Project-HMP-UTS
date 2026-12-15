@@ -35,7 +35,7 @@ export class EditprodukPage implements OnInit {
   base64: any;
   imageType: string = 'URL';
 
-   async captureImage() {
+  async captureImage() {
     this.errorMessage = '';
     try {
       const image = await Camera.getPhoto({
@@ -114,7 +114,8 @@ export class EditprodukPage implements OnInit {
       (error) => {
         console.error('Error memuat data edit produk:', error);
         this.isLoading = false;
-        this.errorMessage = 'Gagal mengambil data produk dari server. Pastikan koneksi internet aktif.';
+        this.errorMessage =
+          'Gagal mengambil data produk dari server. Pastikan koneksi internet aktif.';
         this.cdr.detectChanges();
       },
     );
@@ -145,11 +146,13 @@ export class EditprodukPage implements OnInit {
       const idToko = Number(localStorage.getItem('app_id_toko') ?? '1');
 
       if (this.imageType == 'Camera') {
+        const namaBersih = this.nama.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        const namaFile = namaBersih + '_' + Date.now();
         this.url_gambar =
           'https://ubaya.fun/hybrid/160424032/simobile/images/' +
-          this.nama +
+          namaFile +
           '.png';
-        this.dataProduk.uploadImage(this.nama, this.base64).subscribe(
+        this.dataProduk.uploadImage(namaFile, this.base64).subscribe(
           (response: any) => {
             if (response.result === 'success') {
               alert('photo uploaded');
@@ -177,8 +180,8 @@ export class EditprodukPage implements OnInit {
       console.log('Form belum valid!');
     }
   }
-  
-  editProdukApi(idToko: number){
+
+  editProdukApi(idToko: number) {
     this.dataProduk
       .updateProduk(
         this.id,
@@ -199,7 +202,8 @@ export class EditprodukPage implements OnInit {
             this.cdr.detectChanges();
             this.router.navigate(['/produk']);
           } else {
-            this.errorMessage = response.message || 'Gagal mengupdate data produk.';
+            this.errorMessage =
+              response.message || 'Gagal mengupdate data produk.';
             alert(this.errorMessage);
             this.cdr.detectChanges();
           }
@@ -207,7 +211,8 @@ export class EditprodukPage implements OnInit {
         (error) => {
           console.error('Error update produk:', error);
           this.isLoading = false;
-          this.errorMessage = 'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
+          this.errorMessage =
+            'Gagal terhubung ke server. Pastikan koneksi internet aktif.';
           alert(this.errorMessage);
           this.cdr.detectChanges();
         },

@@ -73,6 +73,7 @@ export class ProdukbaruPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
+      return;
     }
   }
 
@@ -101,11 +102,13 @@ export class ProdukbaruPage implements OnInit {
       const idToko = Number(localStorage.getItem('app_id_toko') ?? '1');
 
       if (this.imageType == 'Camera') {
+        const namaBersih = this.nama.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        const namaFile = namaBersih + '_' + Date.now();
         this.url =
           'https://ubaya.fun/hybrid/160424032/simobile/images/' +
-          this.nama +
+          namaFile +
           '.png';
-        this.dataProduk.uploadImage(this.nama, this.base64).subscribe(
+        this.dataProduk.uploadImage(namaFile, this.base64).subscribe(
           (response: any) => {
             if (response.result === 'success') {
               alert('photo uploaded');

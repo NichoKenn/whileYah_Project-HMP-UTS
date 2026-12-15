@@ -36,28 +36,54 @@ export class ProdukPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
+      return;
+    }
+  }
+
+  mulaiTimerKoneksi() {
+    if (this.timerSubscription) {
+      this.timerSubscription.unsubscribe();
+    }
+
+    this.timerSubscription = interval(3000).subscribe(() => {
+      const idToko = localStorage.getItem('app_id_toko') ?? '1';
+
+      this.dataProduk.getSemuaProduk(idToko).subscribe(
+        () => {
+          // Baru nyambung lagi dari offline -> sinkronkan ulang data
+          if (this.isOffline) {
+            this.isOffline = false;
+            this.errorMessage = '';
+            this.inisialisasiProduk();
+          }
+        },
+        () => {
+          // Baru terputus dari online -> ubah status ke offline
+          if (!this.isOffline) {
+            this.isOffline = true;
+            this.errorMessage =
+              'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
+            this.cdr.markForCheck();
+          }
+        },
+      );
+    });
+  }
+
+  ionViewWillEnter() {
+    this.isLogin = this.login.isLogin;
+    if (!this.isLogin) {
+      this.router.navigate(['/login']);
+      return;
     }
     this.inisialisasiProduk();
     this.mulaiTimerKoneksi();
   }
 
-  mulaiTimerKoneksi() {
-    this.timerSubscription = interval(3000).subscribe(() => {
-      if (this.isOffline == false && navigator.onLine == false) {
-        this.isOffline = true;
-        this.errorMessage =
-          'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
-        this.cdr.markForCheck();
-      } else if (this.isOffline == true && navigator.onLine == true) {
-        this.isOffline = false;
-        this.errorMessage = '';
-        this.inisialisasiProduk();
-      }
-    });
-  }
-
-  ionViewWillEnter() {
-    this.inisialisasiProduk();
+  ionViewWillLeave() {
+    if (this.timerSubscription) {
+      this.timerSubscription.unsubscribe();
+    }
   }
 
   inisialisasiProduk() {
@@ -69,10 +95,13 @@ export class ProdukPage implements OnInit {
       idToko = '1';
     }
 
+    const idTokoNum = Number(idToko);
+
     this.dataProduk.getSemuaProduk(idToko).subscribe(
       async (data) => {
         this.produk = [];
 
+        const idAktif: number[] = [];
         for (let i in data) {
           let itemAsli = data[i];
           let idAsli = 0;
@@ -89,6 +118,7 @@ export class ProdukPage implements OnInit {
 
           const itemCache: ProdukCache = {
             idproduk: idAsli,
+            id_toko: idTokoNum,
             nama: itemAsli.nama,
             url_gambar: itemAsli.url_gambar,
             harga_beli: Number(itemAsli.harga_beli),
@@ -96,6 +126,8 @@ export class ProdukPage implements OnInit {
             kategori: itemAsli.kategori,
             stok: stokAsli,
           };
+
+          idAktif.push(idAsli);
 
           await this.dex.simpanProduk(itemCache);
 
@@ -112,6 +144,13 @@ export class ProdukPage implements OnInit {
           });
         }
 
+        const dataLama = await this.dex.getAllProduk(idTokoNum);
+        for (let itemLama of dataLama) {
+          if (!idAktif.includes(itemLama.idproduk)) {
+            await this.dex.hapusProduk(itemLama.idproduk);
+          }
+        }
+
         this.isOffline = false;
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -124,7 +163,7 @@ export class ProdukPage implements OnInit {
           'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
 
         try {
-          const dataLokal = await this.dex.getAllProduk();
+          const dataLokal = await this.dex.getAllProduk(idTokoNum);
           this.produk = [];
 
           for (let i = 0; i < dataLokal.length; i++) {

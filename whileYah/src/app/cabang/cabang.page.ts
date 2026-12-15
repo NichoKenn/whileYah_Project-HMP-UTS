@@ -15,9 +15,10 @@ export class CabangPage implements OnInit {
   lon: number = 112.7675;
   map: any;
   markerLokasi: any;
+  markerCabangList: L.Marker[] = [];
   isInit = false;
 
-  daftarCabang: any[] = [];
+  daftarCabang: CabangToko[] = [];
   isLoading = false;
   errorMessage = '';
 
@@ -33,8 +34,12 @@ export class CabangPage implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
-    this.getCoordinates();
+    if (!this.isInit) {
+      this.initializeMap();
+      this.isInit = true;
+    }
     this.loadCabang();
+    this.getCoordinates();
   }
 
   ionViewDidEnter() {
@@ -49,31 +54,17 @@ export class CabangPage implements OnInit {
         (position) => {
           this.lat = position.coords.latitude;
           this.lon = position.coords.longitude;
-          if (!this.isInit) {
-            this.initializeMap();
-            this.isInit = true;
+          if (this.markerLokasi) {
+            this.markerLokasi.setLatLng([this.lat, this.lon]);
           }
-          this.loadCabang();
           this.cdr.markForCheck();
         },
         (error) => {
           console.error('Error getting location', error);
-          // Tetap tampilkan peta & cabang meski izin GPS ditolak
-          if (!this.isInit) {
-            this.initializeMap();
-            this.isInit = true;
-          }
-          this.loadCabang();
-          this.cdr.markForCheck();
         },
       );
     } else {
       console.error('Geolocation is not supported in this browser.');
-      if (!this.isInit) {
-        this.initializeMap();
-        this.isInit = true;
-      }
-      this.loadCabang();
     }
   }
 
@@ -121,6 +112,11 @@ export class CabangPage implements OnInit {
           popupAnchor: [1, -34],
         });
 
+        for (let marker of this.markerCabangList) {
+          marker.remove();
+        }
+        this.markerCabangList = [];
+
         for (let cabang of this.daftarCabang) {
           const latCabang = Number(cabang.latitude);
           const lonCabang = Number(cabang.longitude);
@@ -140,6 +136,7 @@ export class CabangPage implements OnInit {
               cabang.jam_tutup,
           );
           markerCabang.addTo(this.map);
+          this.markerCabangList.push(markerCabang);
         }
 
         // Arahkan kamera ke cabang pertama supaya langsung terlihat
@@ -165,7 +162,7 @@ export class CabangPage implements OnInit {
     );
   }
 
-  fokusCabang(cabang: any) {
+  fokusCabang(cabang: CabangToko) {
     if (this.map) {
       this.map.flyTo([Number(cabang.latitude), Number(cabang.longitude)], 15);
     }

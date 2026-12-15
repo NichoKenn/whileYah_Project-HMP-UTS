@@ -20,6 +20,7 @@ export class AboutPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
+      return;
     }
   }
 }
