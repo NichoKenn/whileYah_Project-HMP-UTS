@@ -12,21 +12,46 @@ export interface ProdukItem {
 })
 export class DataKeranjang {
   keranjangItems: ProdukItem[] = [];
+  currentStorageKey: string = '';
 
   constructor() {
-   const storedKeranjang = localStorage.getItem('app_keranjang');
-  if (storedKeranjang != null) {
-    this.keranjangItems = JSON.parse(storedKeranjang);
-  } else {
-    this.keranjangItems = [];
+    this.cekDanMuatStorage();
   }
+
+  getStorageKey(): string {
+    let idToko = localStorage.getItem('app_id_toko');
+    if (idToko == null || idToko === '') {
+      idToko = '1';
+    }
+    return 'app_keranjang_' + idToko;
+  }
+
+  cekDanMuatStorage() {
+    const key = this.getStorageKey();
+    if (key != this.currentStorageKey) {
+      this.currentStorageKey = key;
+      const storedKeranjang = localStorage.getItem(key);
+      if (storedKeranjang != null && storedKeranjang != '') {
+        this.keranjangItems = JSON.parse(storedKeranjang);
+      } else {
+        this.keranjangItems = [];
+      }
+    }
+  }
+
+  resetMemori() {
+    this.keranjangItems = [];
+    this.currentStorageKey = '';
   }
 
   simpanKeStorage() {
-    localStorage.setItem('app_keranjang', JSON.stringify(this.keranjangItems));
+    const key = this.getStorageKey();
+    this.currentStorageKey = key;
+    localStorage.setItem(key, JSON.stringify(this.keranjangItems));
   }
 
   getKeranjang() {
+    this.cekDanMuatStorage();
     return this.keranjangItems;
   }
 
@@ -36,6 +61,7 @@ export class DataKeranjang {
     p_harga_jual: number,
     p_jumlah: number,
   ) {
+    this.cekDanMuatStorage();
     let sudahAda = false;
     for (let i = 0; i < this.keranjangItems.length; i++) {
       if (this.keranjangItems[i].id === p_id) {
@@ -57,6 +83,7 @@ export class DataKeranjang {
   }
 
   hapusItem(index: number) {
+    this.cekDanMuatStorage();
     if (index >= 0 && index < this.keranjangItems.length) {
       this.keranjangItems.splice(index, 1);
       this.simpanKeStorage();
@@ -64,6 +91,7 @@ export class DataKeranjang {
   }
 
   hitungTotal(): number {
+    this.cekDanMuatStorage();
     let total = 0;
     for (let i = 0; i < this.keranjangItems.length; i++) {
       total +=
@@ -73,7 +101,9 @@ export class DataKeranjang {
   }
 
   kosongkanKeranjang() {
+    const key = this.getStorageKey();
     this.keranjangItems = [];
-    localStorage.removeItem('app_keranjang');
+    this.currentStorageKey = key;
+    localStorage.removeItem(key);
   }
 }

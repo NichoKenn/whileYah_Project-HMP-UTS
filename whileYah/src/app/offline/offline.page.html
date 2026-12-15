@@ -27,7 +27,7 @@
           <p style="margin-bottom: 12px">Loading... Memeriksa koneksi...</p>
         </ion-text>
 
-        <ion-text *ngIf="!isLoading && pesanStatus !== ''" color="danger">
+        <ion-text *ngIf="!isLoading && pesanStatus != ''" color="danger">
           <p style="margin-bottom: 12px">{{ pesanStatus }}</p>
         </ion-text>
 

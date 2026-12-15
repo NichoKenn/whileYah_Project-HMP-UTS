@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { DataKeranjang } from './data-keranjang';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +12,10 @@ export class Login {
   fullname = '';
   id_toko = '';
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,
+    private dataKeranjang: DataKeranjang,
+  ) {
     this.username = localStorage.getItem('app_username') ?? '';
     this.fullname = localStorage.getItem('app_fullname') ?? '';
     this.id_toko = localStorage.getItem('app_id_toko') ?? '';
@@ -42,5 +46,6 @@ export class Login {
     localStorage.removeItem('app_username');
     localStorage.removeItem('app_fullname');
     localStorage.removeItem('app_id_toko');
+    this.dataKeranjang.resetMemori();
   }
 }
