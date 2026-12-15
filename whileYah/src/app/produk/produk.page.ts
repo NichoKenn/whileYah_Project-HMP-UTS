@@ -36,7 +36,6 @@ export class ProdukPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
-      return;
     }
   }
 
@@ -46,27 +45,23 @@ export class ProdukPage implements OnInit {
     }
 
     this.timerSubscription = interval(3000).subscribe(() => {
-      const idToko = localStorage.getItem('app_id_toko') ?? '1';
+      if (this.isOffline && !this.isLoading) {
+        let idToko = localStorage.getItem('app_id_toko');
+        if (idToko == null) {
+          idToko = '1';
+        }
+        const idTokoNum = Number(idToko);
 
-      this.dataProduk.getSemuaProduk(idToko).subscribe(
-        () => {
-          // Baru nyambung lagi dari offline -> sinkronkan ulang data
-          if (this.isOffline) {
+        this.dataProduk.getSemuaProduk(idToko).subscribe(
+          async (data) => {
+            await this.prosesSimpanDanTampil(data, idTokoNum);
             this.isOffline = false;
             this.errorMessage = '';
-            this.inisialisasiProduk();
-          }
-        },
-        () => {
-          // Baru terputus dari online -> ubah status ke offline
-          if (!this.isOffline) {
-            this.isOffline = true;
-            this.errorMessage =
-              'Koneksi terputus. Menampilkan data produk terakhir dari penyimpanan lokal.';
             this.cdr.markForCheck();
-          }
-        },
-      );
+          },
+          () => {},
+        );
+      }
     });
   }
 
@@ -74,15 +69,79 @@ export class ProdukPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
-      return;
+    } else {
+      this.inisialisasiProduk();
+      this.mulaiTimerKoneksi();
     }
-    this.inisialisasiProduk();
-    this.mulaiTimerKoneksi();
   }
 
   ionViewWillLeave() {
     if (this.timerSubscription) {
       this.timerSubscription.unsubscribe();
+    }
+  }
+
+  async prosesSimpanDanTampil(data: any, idTokoNum: number) {
+    this.produk = [];
+    const keyAktif: string[] = [];
+
+    for (let i in data) {
+      let itemAsli = data[i];
+      let idAsli = 0;
+      if (itemAsli.idproduk) {
+        idAsli = Number(itemAsli.idproduk);
+      } else if (itemAsli.id_produk) {
+        idAsli = Number(itemAsli.id_produk);
+      }
+
+      let stokAsli = 0;
+      if (itemAsli.stok) {
+        stokAsli = Number(itemAsli.stok);
+      }
+
+      const cacheKey = String(idTokoNum) + '_' + String(idAsli);
+
+      const itemCache: ProdukCache = {
+        cacheKey: cacheKey,
+        idproduk: idAsli,
+        id_toko: idTokoNum,
+        nama: itemAsli.nama,
+        url_gambar: itemAsli.url_gambar,
+        harga_beli: Number(itemAsli.harga_beli),
+        harga_jual: Number(itemAsli.harga_jual),
+        kategori: itemAsli.kategori,
+        stok: stokAsli,
+      };
+
+      keyAktif.push(cacheKey);
+      await this.dex.simpanProduk(itemCache);
+
+      this.produk.push({
+        idproduk: idAsli,
+        id: String(idAsli),
+        nama: itemAsli.nama,
+        harga_beli: Number(itemAsli.harga_beli),
+        harga_jual: Number(itemAsli.harga_jual),
+        stok: stokAsli,
+        url_gambar: itemAsli.url_gambar,
+        kategori: itemAsli.kategori,
+        jumlah: 1,
+      });
+    }
+
+    const dataLama = await this.dex.getAllProduk(idTokoNum);
+    for (let i = 0; i < dataLama.length; i++) {
+      let itemLama = dataLama[i];
+      let masihAda = false;
+      for (let j = 0; j < keyAktif.length; j++) {
+        if (keyAktif[j] == itemLama.cacheKey) {
+          masihAda = true;
+          break;
+        }
+      }
+      if (!masihAda) {
+        await this.dex.hapusProduk(itemLama.cacheKey);
+      }
     }
   }
 
@@ -99,58 +158,7 @@ export class ProdukPage implements OnInit {
 
     this.dataProduk.getSemuaProduk(idToko).subscribe(
       async (data) => {
-        this.produk = [];
-
-        const idAktif: number[] = [];
-        for (let i in data) {
-          let itemAsli = data[i];
-          let idAsli = 0;
-          if (itemAsli.idproduk) {
-            idAsli = Number(itemAsli.idproduk);
-          } else if (itemAsli.id_produk) {
-            idAsli = Number(itemAsli.id_produk);
-          }
-
-          let stokAsli = 0;
-          if (itemAsli.stok) {
-            stokAsli = Number(itemAsli.stok);
-          }
-
-          const itemCache: ProdukCache = {
-            idproduk: idAsli,
-            id_toko: idTokoNum,
-            nama: itemAsli.nama,
-            url_gambar: itemAsli.url_gambar,
-            harga_beli: Number(itemAsli.harga_beli),
-            harga_jual: Number(itemAsli.harga_jual),
-            kategori: itemAsli.kategori,
-            stok: stokAsli,
-          };
-
-          idAktif.push(idAsli);
-
-          await this.dex.simpanProduk(itemCache);
-
-          this.produk.push({
-            idproduk: idAsli,
-            id: String(idAsli),
-            nama: itemAsli.nama,
-            harga_beli: Number(itemAsli.harga_beli),
-            harga_jual: Number(itemAsli.harga_jual),
-            stok: stokAsli,
-            url_gambar: itemAsli.url_gambar,
-            kategori: itemAsli.kategori,
-            jumlah: 1,
-          });
-        }
-
-        const dataLama = await this.dex.getAllProduk(idTokoNum);
-        for (let itemLama of dataLama) {
-          if (!idAktif.includes(itemLama.idproduk)) {
-            await this.dex.hapusProduk(itemLama.idproduk);
-          }
-        }
-
+        await this.prosesSimpanDanTampil(data, idTokoNum);
         this.isOffline = false;
         this.isLoading = false;
         this.cdr.markForCheck();

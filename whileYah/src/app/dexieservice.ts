@@ -2,6 +2,7 @@ import { Service } from '@angular/core';
 import Dexie from 'dexie';
 
 export interface ProdukCache {
+  cacheKey: string;
   idproduk: number;
   id_toko: number;
   nama: string;
@@ -14,7 +15,7 @@ export interface ProdukCache {
 
 @Service()
 export class Dexieservice extends Dexie {
-  produkStore: Dexie.Table<ProdukCache, number>;
+  produkStore: Dexie.Table<ProdukCache, string>;
   constructor() {
     super('SimobileDB');
     this.version(1).stores({
@@ -23,16 +24,21 @@ export class Dexieservice extends Dexie {
     this.version(2).stores({
       produkStore: 'idproduk, id_toko, nama, kategori',
     });
-    this.produkStore = this.table('produkStore');
+    this.version(3).stores({
+      produkStore: 'idproduk, id_toko, nama, kategori',
+      produkTokoStore: 'cacheKey, id_toko, idproduk, nama, kategori',
+    });
+    this.produkStore = this.table('produkTokoStore');
   }
   async simpanProduk(item: ProdukCache): Promise<void> {
     const existingItem = await this.produkStore
-      .where('idproduk')
-      .equals(item.idproduk)
+      .where('cacheKey')
+      .equals(item.cacheKey)
       .first();
     if (existingItem) {
-      await this.produkStore.update(item.idproduk, {
+      await this.produkStore.update(item.cacheKey, {
         id_toko: item.id_toko,
+        idproduk: item.idproduk,
         nama: item.nama,
         url_gambar: item.url_gambar,
         harga_beli: item.harga_beli,
@@ -44,8 +50,8 @@ export class Dexieservice extends Dexie {
       await this.produkStore.add(item);
     }
   }
-  async hapusProduk(idproduk: number): Promise<void> {
-    await this.produkStore.delete(idproduk);
+  async hapusProduk(cacheKey: string): Promise<void> {
+    await this.produkStore.delete(cacheKey);
   }
   async getAllProduk(idToko: number): Promise<ProdukCache[]> {
     return this.produkStore.where('id_toko').equals(idToko).toArray();

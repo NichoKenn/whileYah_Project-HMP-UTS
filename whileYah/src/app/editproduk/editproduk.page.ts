@@ -74,13 +74,14 @@ export class EditprodukPage implements OnInit {
     this.isLogin = this.login.isLogin;
     if (!this.isLogin) {
       this.router.navigate(['/login']);
+    } else {
+      this.route.params.subscribe((params) => {
+        this.id = Number(params['id']);
+        if (this.id > 0) {
+          this.loadProduk();
+        }
+      });
     }
-    this.route.params.subscribe((params) => {
-      this.id = Number(params['id']);
-      if (this.id > 0) {
-        this.loadProduk();
-      }
-    });
   }
 
   loadProduk() {
