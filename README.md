@@ -1,85 +1,107 @@
 # SIMOBILE - whileYah
 
-## Daftar Fitur yang Berhasil Diimplementasikan
-1. **Struktur Navigasi:** Menggunakan navigasi utama berbasis tab yang terdiri dari Dashboard, Produk, Transaksi, dan Profil. Navigasi tersebut dilengkapi dengan side menu yang memuat menu tambahan seperti Pengaturan, Tentang Aplikasi, dan Logout.
-2. **Halaman Dashboard:** Memanfaatkan Interpolation Binding secara langsung dari service untuk menampilkan ringkasan data secara real-time, yaitu total produk, total omset transaksi hari ini, dan perhitungan produk paling laris.
-3. **Pencarian Produk Real-Time:** Menerapkan pencarian real-time tanpa tombol submit menggunakan konsep Two-way Data Binding (`[(ngModel)]`) yang memfilter daftar produk pada setiap ketikan keyboard.
-4. **Detail Produk via Route Parameter:** Menerapkan pengiriman data antar halaman dengan menangkap ID Produk melalui paramater URL/Route, untuk menampilkan informasi spesifik produk seperti nama, id, kategori, stok, harga jual, dan harga beli produk.
-5. **Property & Event Binding:** Mengimplementasikan Property Binding untuk memunculkan gambar pengganti (default/no-image) jika URL gambar kosong, serta mendisable (disabled) tombol keranjang otomatis jika stok mencapai angka 0.
-6. **Form Tambah & Edit Produk:** Menyediakan halaman dengan validasi input untuk mencegah ID ganda/kembar dan memastikan kelengkapan data (nama, harga, stok) sebelum produk berhasil didaftarkan atau diperbarui.
-7. **Pemisahan Logika dengan Angular Service:** Berhasil memisahkan logika dan pengelolaan susunan data (Array) ke dalam lebih dari 3 service secara terpisah, yakni `DataProduk`, `DataKeranjang`, `DataTransaksi`, dan `Login`.
-8. **Custom Theme & Antarmuka:** Tampilan antarmuka UI/UX telah dirancang menggunakan warna hijau dan kuning yang membedakannya dari template Ionic standar.
-9. **Animasi:** Mengaplikasikan pergerakan animasi, seperti penggunaan AnimationController pada interaksi tombol atau feedback antarmuka untuk menjadikan aplikasi terasa lebih hidup.
-10. **Keranjang Belanja & Checkout:** Menampung item sementara, menghitung jumlah subtotal secara dinamis, dan mengeksekusi "Konfirmasi Transaksi" yang terintegrasi memotong jumlah stok pusat secara sinkron.
-11. **Riwayat Transaksi:** Menyimpan setiap riwayat checkout beserta riwayat data produk yang dibeli menggunakan desain accordion vertikal dan menghitung grand total dari setiap transaksi yang berhasil.
+Aplikasi Point of Sale (POS) dan manajemen stok toko multi-cabang berbasis Ionic Angular (NgModule), Capacitor, Progressive Web App (PWA), dan REST API PHP/MySQL.
 
-## Prasyarat  
-1. [Node.js](https://nodejs.org/)
-2. [Ionic CLI](https://ionicframework.com/docs/cli)
-3. Editor Kode, seperti Visual Studio Code
+## Daftar Fitur Utama
 
-## Cara Instalasi  
-1. **Instalasi NodeJS dan Ionic:**  
-   Download **Nodejs** melalui tautan ini `https://nodejs.org/en/`  
-   Buka terminal dan lakukan instalasi ionic dengan perintah `npm install -g @ionic/cli`
+1. **Struktur Navigasi Tab dan Side Menu:** Tab utama terdiri dari Beranda, Produk, Transaksi, dan Profil, dilengkapi side menu untuk Pengaturan, Tentang, Lokasi Cabang, dan Keluar.
+2. **Integrasi REST API dan Penanganan Nested JSON:** Seluruh data autentikasi, produk, stok per cabang, profil pengguna/toko, transaksi, dan lokasi cabang terhubung ke Web Service PHP/MySQL. Endpoint transaksi (transaksi.php, transaksi_detail.php) dan detail produk (produk_detail.php) mengembalikan struktur Nested JSON yang dipetakan dengan interface TypeScript (TransaksiModel, ItemTransaksi, PelangganTransaksi, TokoTransaksi, CabangToko, ProdukCache).
+3. **CRUD Produk via API:** Fitur tambah, lihat detail, ubah, dan hapus produk tersimpan permanen ke database MySQL melalui API, dilengkapi indikator loading dan pesan error pada setiap pemanggilan API.
+4. **Camera Handling:** Fitur tambah dan edit produk mendukung pengambilan foto langsung dari kamera perangkat menggunakan Capacitor Camera API dan @ionic/pwa-elements, kemudian upload base64 ke server (upload_foto.php), beserta penanganan error ketika izin akses kamera ditolak atau pengambilan foto dibatalkan.
+5. **Local Storage Persisten:** Menyimpan sesi login (app_username, app_fullname, app_id_toko), preferensi tema gelap/terang (app_theme), serta isi keranjang belanja yang belum di-checkout per cabang (app_keranjang per id_toko) agar tidak hilang saat aplikasi ditutup maupun sesudah logout.
+6. **IndexedDB untuk Mode Offline dan Auto-Sync:** Halaman Produk menyimpan cache produk per cabang ke IndexedDB menggunakan Dexie.js (SimobileDB). Saat koneksi terputus, daftar produk terakhir tetap tampil; ketika koneksi kembali tersedia, data otomatis disinkronkan ulang dengan server.
+7. **Konversi ke PWA dan Halaman Fallback Offline:** Dilengkapi manifest.webmanifest (ikon aplikasi dan splash screen), ngsw-config.json, ServiceWorkerModule pada production build, serta halaman fallback sederhana (/offline) saat aplikasi dibuka dalam kondisi offline total (dilengkapi tombol Coba Lagi dan Lihat Produk Offline jika sudah login).
+8. **Peta Cabang Toko dengan Leaflet:** Menampilkan 3 lokasi cabang toko dari database pada peta interaktif Leaflet beserta marker lokasi pengguna dan popup info cabang (nama toko, alamat, dan jam operasional).
+9. **Keranjang Belanja, Validasi Stok, dan Riwayat Transaksi:** Menghitung subtotal dan total belanja secara dinamis, memvalidasi kecukupan stok cabang pada server saat checkout (new_transaksi.php), memotong stok toko terkait secara otomatis, dan menampilkan riwayat transaksi dalam bentuk accordion.
 
-2. **Membuat Proyek Baru:**  
-   Buka terminal dan jalankan perintah:  
-   `ionic start whileYah blank`  
-   Memilih `Angular`      
-   Memilih `NgModules`     
-   Memilih `No` pada opsi Create free acc
+## Prasyarat
 
-   Lalu masuk ke dalam folder proyek:  
-   `cd whileYah`
+1. Node.js (https://nodejs.org/)
+2. Ionic CLI (npm install -g @ionic/cli)
+3. Web Server dengan PHP dan MySQL (misalnya hosting ubaya.fun via WinSCP, atau XAMPP/Laragon jika dijalankan secara lokal)
 
-3. **Membuat Halaman:**
-   Jalankan perintah untuk membuat semua halaman komponen yang digunakan:  
-   `ionic generate page login`    
-   `ionic generate page dashboard`    
-   `ionic generate page produk`    
-   `ionic generate page transaksi`    
-   `ionic generate page keranjang`    
-   `ionic generate page profile`    
-   `ionic generate page about`    
-   `ionic generate page pengaturan`    
-   `ionic generate page produkbaru`    
-   `ionic generate page produkdetail`    
-   `ionic generate page editproduk`    
+## Konfigurasi dan Cara Menjalankan Backend (PHP + MySQL)
 
-4. **Membuat Service (Pusat Logika & Data):**
-   Untuk menerapkan konsep modular dan pemisahan logika bisnis dari UI, buatlah file-file service berikut:  
-   `ionic generate service data-produk`    
-   `ionic generate service data-transaksi`    
-   `ionic generate service data-keranjang`    
-   `ionic generate service login`    
+Seluruh file backend dan skema database berada di folder whileYah/src/backend/.
 
-## Cara Menjalankan & Alur Penggunaan Aplikasi
-Untuk menjalankan aplikasi untuk diuji coba di browser lokal, ketikkan perintah berikut pada terminal di dalam folder proyek:  
-`ionic serve`  
+### 1. Setup Database MySQL
+1. Buka phpMyAdmin atau MySQL client.
+2. Import file skema database: whileYah/src/backend/hybrid_160424032.sql. File tersebut membuat database hybrid_160424032 beserta 6 tabel: toko, pengguna, produk, transaksi, detail_transaksi, dan detail_produk.
+3. Kredensial koneksi database default yang terkonfigurasi di seluruh file PHP pada whileYah/src/backend/:
+   - Host: localhost
+   - Database: hybrid_160424032
+   - Username DB: hybrid_160424032
+   - Password DB: ubaya
+   *(Jika menjalankan backend di server lokal seperti XAMPP, sesuaikan parameter mysqli pada setiap file PHP serta variabel baseUrl pada service frontend.)*
 
-Aplikasi akan secara otomatis ter-compile dan terbuka di `http://localhost:8100`.  
-Catatan: Tekan `F12` (Inspect Element) pada browser dan aktifkan mode Device Toolbar agar tata letak (UI) aplikasi tampil dengan benar seperti di HP.
+### 2. Deploy Script PHP dan Folder Gambar
+1. Upload seluruh file PHP dari whileYah/src/backend/ ke direktori server web service (saat ini aktif di /var/www/html/hybrid/160424032/simobile/ pada ubaya.fun).
+2. Buat subfolder images di dalam folder web service tersebut, lalu berikan hak akses tulis (chmod 777 images atau izin write melalui WinSCP) agar fitur upload foto kamera (upload_foto.php) dapat menyimpan file gambar.
 
-**Alur Menjalankan Aplikasi (Skenario Pengujian Lengkap):**
-1. **Login Awal:** Saat pertama kali dijalankan, sistem akan memblokir akses dan mengarahkan ke halaman Login. Masukkan username: `marni`, password: `123` sesuai `login.ts`.
-2. **Melihat Dashboard:** Setelah berhasil masuk, sistem akan menampilkan halaman Dashboard. Di sini sistem menampilkan ringkasan penjualan, laba bersih, dan produk terlaris hari ini.
-3. **Eksplorasi Katalog & Pencarian:** Buka tab **Produk**. Cobalah mengetikkan nama barang di Search Bar. Daftar produk akan langsung terfilter secara otomatis.
-4. **Melihat Detail Produk:** Klik/tap pada gambar salah satu produk, maka akan dialihkan ke halaman **Detail Produk** untuk melihat informasi lebih lengkap seperti ID, Kategori, Stok, hingga Harga Modal.
-5. **Mencoba Edit Produk:** Dari halaman Detail Produk, tekan tombol **Edit Produk**. Ubah beberapa data lalu simpan.
-6. **Menambah Produk Baru:** Kembali ke halaman Produk, tekan tombol **Tambah Produk**. Cobalah memasukkan ID yang sama persis dengan produk yang sudah ada untuk menguji sistem validasi. Jika ID unik, produk akan sukses ditambahkan.
-7. **Simulasi Keranjang Belanja:**
-   - Pada halaman Produk, atur jumlah pesanan terlebih dahulu menggunakan tombol (+) dan (-) pada tiap kartu barang.
-   - Tekan tombol **Tambah** berikon keranjang untuk memasukkannya ke dalam list pesanan.
-   - Pindah ke layar **Keranjang Belanja** (melalui menu tab bawah atau tombol keranjang melayang). Sistem akan menampilkan rekap pesanan beserta kalkulasi otomatis **Subtotal** belanja.
-8. **Konfirmasi Checkout:** Tekan tombol **Konfirmasi Transaksi**. Sistem akan mengeksekusi pembelian dan secara otomatis memotong stok ketersediaan barang di halaman Produk.
-9. **Cek Riwayat Transaksi:** Buka tab **Transaksi**. Jika nota riwayat pesanan yang baru saja di-checkout belum muncul, cukup tekan tombol **Refresh** di pojok kanan atas untuk menarik data terbaru.
-10. **Mengecek Profil & Tentang Aplikasi:** Buka tab **Profil** untuk melihat identitas pengguna. Lalu, buka Side Menu di pojok kiri atas untuk melihat halaman **Tentang Aplikasi**.
-11. **Mencoba Logout:** Terakhir, dari Side Menu, coba mengklik fitur **Logout** untuk menghapus sesi, di mana akan diarahkan kembali ke layar Login awal.
+### 3. Konfigurasi Base URL dan Daftar Endpoint API
+Base URL REST API yang digunakan oleh frontend saat ini adalah:
+https://ubaya.fun/hybrid/160424032/simobile/
+
+Base URL tersebut dikonfigurasi di file:
+- whileYah/src/app/login.ts
+- whileYah/src/app/data-produk.ts
+- whileYah/src/app/data-transaksi.ts
+- whileYah/src/app/data-profil.ts
+- whileYah/src/app/produkbaru/produkbaru.page.ts dan whileYah/src/app/editproduk/editproduk.page.ts (URL target hasil upload gambar)
+
+Daftar endpoint API yang tersedia:
+- login.php (POST) - Parameter: username, password - Verifikasi login pengguna dan mengambil nama_lengkap serta id_toko.
+- produk.php (GET) - Parameter: id_toko - Daftar semua produk beserta stok pada cabang toko terkait.
+- produk_detail.php (GET) - Parameter: id - Detail produk beserta array nested detail_stok semua cabang.
+- new_produk.php (POST) - Parameter: nama, url_gambar, stok, harga_beli, harga_jual, kategori, id_toko - Tambah produk baru dan inisialisasi stok di seluruh toko.
+- update_produk.php (POST) - Parameter: id_produk, nama, url_gambar, stok, harga_beli, harga_jual, kategori, id_toko - Ubah data produk dan stok cabang terkait.
+- delete_produk.php (POST) - Parameter: id_produk - Hapus produk (ditolak jika sudah tercatat pada transaksi).
+- upload_foto.php (POST) - Parameter: name, base64 - Decode dan simpan gambar hasil kamera ke folder images.
+- transaksi.php (GET) - Parameter: id_toko (opsional) - Daftar transaksi dalam format Nested JSON (pelanggan, toko, items).
+- transaksi_detail.php (GET) - Parameter: id - Detail 1 transaksi dalam format Nested JSON.
+- new_transaksi.php (POST) - Parameter: tanggal, total_bayar, nama_pelanggan, id_toko, items - Simpan transaksi dan detail transaksi setelah pengecekan kecukupan stok.
+- pengguna.php (GET) - Parameter: username atau id - Ambil data profil pengguna.
+- toko.php (POST) - Parameter: id - Ambil detail profil toko.
+- update_pengguna.php (POST) - Parameter: id_pengguna, nama_lengkap, email, nomor_telepon, password_baru - Update profil pengguna.
+- update_toko.php (POST) - Parameter: id_toko, nama, alamat, bio, jam_buka, jam_tutup, instagram - Update profil toko.
+- get_location.php (GET) - Parameter: id (opsional) - Daftar lokasi cabang (nama, alamat, jam_buka, jam_tutup, latitude, longitude).
+
+### 4. Kredensial Akun Pengujian Aplikasi
+Gunakan akun berikut pada halaman Login:
+- Username: marni
+- Password: pusat
+(Terhubung dengan Toko 1: Toko Makmur Jaya - Pusat)
+
+## Cara Instalasi dan Menjalankan Frontend
+
+1. Masuk ke folder proyek Ionic Angular:
+   cd whileYah
+2. Install seluruh dependency dari package.json:
+   npm install
+3. Jalankan aplikasi di browser lokal (mode development):
+   ionic serve
+   Aplikasi berjalan di http://localhost:8100. Tekan F12 (Inspect Element) dan aktifkan mode Device Toolbar untuk tampilan mobile.
+
+## Cara Build dan Menguji PWA + Mode Offline
+
+Catatan: Pada whileYah/src/app/app.module.ts, Service Worker dikonfigurasi dengan enabled: !isDevMode(). Artinya PWA installable dan offline shell hanya aktif pada production build, bukan saat ionic serve.
+
+1. Lakukan production build dari dalam folder whileYah:
+   npx ng build --configuration production
+   Hasil build PWA (index.html, manifest.webmanifest, ngsw-worker.js, ngsw.json, serta folder assets dan svg) akan dibuat di folder whileYah/www/.
+2. Jalankan folder whileYah/www/ menggunakan web server statis atau upload isi folder www/ ke hosting HTTPS PWA (misalnya pwa[NRP].ubaya.fun sesuai konfigurasi server masing-masing).
+3. Skenario pengujian offline:
+   - Buka aplikasi saat online, login menggunakan akun uji (marni / pusat), lalu buka tab Produk agar Service Worker dan IndexedDB (SimobileDB) terisi cache produk.
+   - Matikan koneksi internet (atau aktifkan Offline pada tab Network di Chrome DevTools).
+   - Jika berada di tab Produk dan memuat ulang data, banner mode offline tampil bersama daftar produk cache terakhir dari IndexedDB; saat internet kembali menyala, data otomatis tersinkron ulang dalam beberapa detik.
+   - Jika aplikasi PWA ditutup atau di-refresh dari awal dalam kondisi offline total, aplikasi langsung mengarahkan ke halaman fallback /offline dengan tombol Coba Lagi dan Lihat Produk Offline (Cache).
+
+## Struktur Halaman dan Service Utama
+
+- Halaman (whileYah/src/app/): login, dashboard, produk, produkdetail, produkbaru, editproduk, keranjang, transaksi, profile, pengaturan, cabang, about, logout, offline.
+- Service (whileYah/src/app/): login.ts, data-produk.ts, data-transaksi.ts, data-keranjang.ts, data-profil.ts, dexieservice.ts.
 
 ## Screenshot Aplikasi
-
-Berikut adalah beberapa tampilan utama dari aplikasi SIMOBILE:
 
 ### 1. Halaman Login
 ![Halaman Login](whileYah/src/assets/image/login.png)
@@ -118,8 +140,9 @@ Berikut adalah beberapa tampilan utama dari aplikasi SIMOBILE:
 ### 12. Fitur Logout
 ![Fitur Logout](whileYah/src/assets/image/logout.png)
 
+---
 
-**Dibuat oleh:** whileYah
+**Dibuat oleh:** whileYah  
 **Anggota Kelompok:**
 - Leonardo Edbert Yongnata (160424024)
 - Nicholas Kenneth Mulyajaya (160424032)
