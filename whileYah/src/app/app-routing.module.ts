@@ -74,11 +74,21 @@ const routes: Routes = [
     path: 'login',
     loadChildren: () =>
       import('./login/login.module').then((m) => m.LoginPageModule),
-  },  {
-    path: 'cabang',
-    loadChildren: () => import('./cabang/cabang.module').then( m => m.CabangPageModule)
   },
-
+  {
+    path: 'cabang',
+    loadChildren: () =>
+      import('./cabang/cabang.module').then((m) => m.CabangPageModule),
+  },
+  {
+    path: 'offline',
+    loadChildren: () =>
+      import('./offline/offline.module').then((m) => m.OfflinePageModule),
+  },
+  {
+    path: '**',
+    redirectTo: 'offline',
+  },
 ];
 
 @NgModule({

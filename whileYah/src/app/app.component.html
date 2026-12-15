@@ -1,6 +1,6 @@
 <ion-app>
   <ion-menu
-    *ngIf="router.url !== '/login'"
+    *ngIf="router.url !== '/login' && router.url !== '/offline'"
     auto-hide="true"
     contentId="main-content"
   >
@@ -50,7 +50,11 @@
   <ion-router-outlet id="main-content"></ion-router-outlet>
 
   <ion-tabs>
-    <ion-tab-bar *ngIf="router.url !== '/login'" slot="bottom" color="primary">
+    <ion-tab-bar
+      *ngIf="router.url !== '/login' && router.url !== '/offline'"
+      slot="bottom"
+      color="primary"
+    >
       <ion-tab-button tab="dashboard" routerLink="/dashboard">
         <ion-icon name="home"></ion-icon>
         <ion-label>Beranda</ion-label>

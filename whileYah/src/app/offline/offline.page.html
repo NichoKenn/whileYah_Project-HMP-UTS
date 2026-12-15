@@ -1,0 +1,59 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Mode Offline</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="container-tengah">
+    <ion-card>
+      <ion-card-header style="text-align: center">
+        <ion-icon
+          name="cloud-offline"
+          color="warning"
+          style="font-size: 56px; margin: 8px auto"
+        ></ion-icon>
+        <ion-card-title>Anda Sedang Offline</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content style="text-align: center">
+        <ion-text>
+          <p style="margin-bottom: 16px">
+            Tidak ada koneksi internet atau server sedang tidak dapat dijangkau.
+          </p>
+        </ion-text>
+
+        <ion-text *ngIf="isLoading" color="medium">
+          <p style="margin-bottom: 12px">Loading... Memeriksa koneksi...</p>
+        </ion-text>
+
+        <ion-text *ngIf="!isLoading && pesanStatus !== ''" color="danger">
+          <p style="margin-bottom: 12px">{{ pesanStatus }}</p>
+        </ion-text>
+
+        <ion-button
+          expand="block"
+          color="primary"
+          [disabled]="isLoading"
+          (click)="cobaLagi()"
+          style="margin-bottom: 8px"
+        >
+          <ion-icon name="refresh" slot="start"></ion-icon>
+          Coba Lagi
+        </ion-button>
+
+        <ion-button
+          *ngIf="isLogin"
+          expand="block"
+          fill="outline"
+          color="secondary"
+          [disabled]="isLoading"
+          (click)="bukaProdukOffline()"
+        >
+          <ion-icon name="cube" slot="start"></ion-icon>
+          Lihat Produk Offline (Cache)
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
