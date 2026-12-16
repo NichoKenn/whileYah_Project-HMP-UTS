@@ -17,7 +17,6 @@ export class ProdukPage implements OnInit {
   searchTerm: string = '';
   isLogin = false;
 
-  // Project UAS
   isOffline = false;
   isLoading = false;
   errorMessage = '';
