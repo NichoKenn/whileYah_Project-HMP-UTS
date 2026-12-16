@@ -48,7 +48,12 @@ export class ProdukbaruPage implements OnInit {
       this.cdr.markForCheck();
     } catch (error: any) {
       console.error('Error kamera:', error);
-      const pesan = String(error?.message || error).toLowerCase();
+      let pesan = '';
+      if (error && error.message) {
+        pesan = String(error.message).toLowerCase();
+      } else {
+        pesan = String(error).toLowerCase();
+      }
 
       if (pesan.includes('cancel')) {
         this.errorMessage = 'Pengambilan foto dibatalkan.';
