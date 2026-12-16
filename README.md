@@ -70,7 +70,7 @@ Daftar endpoint API yang tersedia:
 Gunakan akun berikut pada halaman Login:
 - Username: marni
 - Password: pusat
-(Terhubung dengan Toko 1: Toko Makmur Jaya - Pusat)
+(Terhubung dengan Toko 1: Toko Bu Marni - Pusat)
 
 ## Cara Instalasi dan Menjalankan Frontend
 
@@ -139,6 +139,12 @@ Catatan: Pada whileYah/src/app/app.module.ts, Service Worker dikonfigurasi denga
 
 ### 12. Fitur Logout
 ![Fitur Logout](whileYah/src/assets/image/logout.png)
+
+### 13. Halaman Lokasi Cabang
+![Halaman Lokasi Cabang](whileYah/src/assets/image/lokasi.png)
+
+### 14. Halaman Mode Offline
+![Halaman Mode Offline](whileYah/src/assets/image/offlinemode.png)
 
 ---
 
