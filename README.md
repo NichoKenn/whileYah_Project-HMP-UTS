@@ -87,7 +87,7 @@ Gunakan akun berikut pada halaman Login:
 Catatan: Pada whileYah/src/app/app.module.ts, Service Worker dikonfigurasi dengan enabled: !isDevMode(). Artinya PWA installable dan offline shell hanya aktif pada production build, bukan saat ionic serve.
 
 1. Lakukan production build dari dalam folder whileYah:
-   npx ng build --configuration production
+   ionic build --prod
    Hasil build PWA (index.html, manifest.webmanifest, ngsw-worker.js, ngsw.json, serta folder assets dan svg) akan dibuat di folder whileYah/www/.
 2. Jalankan folder whileYah/www/ menggunakan web server statis atau upload isi folder www/ ke hosting HTTPS PWA (misalnya pwa[NRP].ubaya.fun sesuai konfigurasi server masing-masing).
 3. Skenario pengujian offline:
