@@ -96,6 +96,13 @@ Catatan: Pada whileYah/src/app/app.module.ts, Service Worker dikonfigurasi denga
    - Jika berada di tab Produk dan memuat ulang data, banner mode offline tampil bersama daftar produk cache terakhir dari IndexedDB; saat internet kembali menyala, data otomatis tersinkron ulang dalam beberapa detik.
    - Jika aplikasi PWA ditutup atau di-refresh dari awal dalam kondisi offline total, aplikasi langsung mengarahkan ke halaman fallback /offline dengan tombol Coba Lagi dan Lihat Produk Offline (Cache).
 
+## Cara Akses Aplikasi (PWA) melalui Mobile Phone
+
+1. Mengakses tautan (https://pwa160424118.ubaya.fun)  
+2. Klik install pada pop-up browser atau klik 'unduh dan buat pintasan' melalui menu browser  
+3. Tunggu proses instalasi sampai selesai  
+4. Aplikasi SIMOBILE siap digunakan  
+
 ## Struktur Halaman dan Service Utama
 
 - Halaman (whileYah/src/app/): login, dashboard, produk, produkdetail, produkbaru, editproduk, keranjang, transaksi, profile, pengaturan, cabang, about, logout, offline.
