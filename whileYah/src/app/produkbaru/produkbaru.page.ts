@@ -33,7 +33,6 @@ export class ProdukbaruPage implements OnInit {
 
   base64: any;
   imageType: string = 'URL';
-  // isAlertOpen = false;
 
   async captureImage() {
     this.errorMessage = '';

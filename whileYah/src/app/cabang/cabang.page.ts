@@ -139,7 +139,6 @@ export class CabangPage implements OnInit {
           this.markerCabangList.push(markerCabang);
         }
 
-        // Arahkan kamera ke cabang pertama supaya langsung terlihat
         if (this.daftarCabang.length > 0) {
           this.map.flyTo(
             [
